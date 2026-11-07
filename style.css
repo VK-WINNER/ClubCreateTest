@@ -36,8 +36,6 @@ body {
 }
 
 
-
-
 .summary-card, .metric-card, .contact-card, .glass, form, .form-card, .form-grid {
     --mouse-x: 50%;
     --mouse-y: 50%;
