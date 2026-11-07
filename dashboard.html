@@ -75,7 +75,18 @@
         <strong>ClubCreate</strong> saved application page.
     </div>
 </main>
+<svg xmlns="http://w3.org" style="position: absolute; width: 0; height: 0;" aria-hidden="true" focusable="false">
+    <defs>
+        <filter id="glass-filter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.003" numOctaves="2" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
 
+<!--Reactive glass-->
+<script src="reactive.js"></script>
+<!--PWA-->
 <script>
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker

@@ -35,7 +35,7 @@
         </div>
     </div>
 </nav>
-
+<!--Basic intro-->
 <main class="page-container">
     <section class="hero">
         <div>
@@ -47,64 +47,80 @@
             </div>
         </div>
 
-        <div class="summary-card">
-            <h3>Create Club</h3>
-            <ul class="story-list">
-                <li>User Friendly</li>
-                <li>Creative</li>
-                <li>Open to All ideas</li>
-                <li>For any age group</li>
-            </ul>
+        <div class="fx-layer">
+            <div class="summary-card">
+                <h3>Create Club</h3>
+                <ul class="story-list">
+                    <li>User Friendly</li>
+                    <li>Creative</li>
+                    <li>Open to All ideas</li>
+                    <li>For any age group</li>
+                </ul>
+            </div>
         </div>
     </section>
-
+    <!--Specialty or uniqueness :D-->
     <section class="section" id="about">
         <div class="section-heading">
             <p class="section-kicker">Club Services</p>
             <h2 class="section-title">What you can do with ClubCreate</h2>
         </div>
-        <div class="metric-strip">
-            <div class="metric-card">
-                <strong>Create your own club</strong>
-                <span>You can apply any time and as much as you would like.</span>
-            </div>
-            <div class="metric-card">
-                <strong>Leadership</strong>
-                <span>Lead your own club and invite others to join you!</span>
-            </div>
-            <div class="metric-card">
-                <strong>Explore and Get involved</strong>
-                <span>You can explore new clubs in the dashboard to get involved.</span>
+        <div class="fx-layer">
+            <div class="metric-strip" style="display: flex; gap: 5rem; flex-wrap: wrap; justify-content: center; width: 100%;">
+                <div class="metric-card">
+                    <strong>Create your own club</strong>
+                    <span>You can apply any time and as much as you would like.</span>
+                </div>
+                <div class="metric-card">
+                    <strong>Leadership</strong>
+                    <span>Lead your own club and invite others to join you!</span>
+                </div>
+                <div class="metric-card">
+                    <strong>Explore and Get involved</strong>
+                    <span>You can explore new clubs in the dashboard to get involved.</span>
+                </div>
             </div>
         </div>
     </section>
-
+    <!-- Easy step for new people to know how to make a club themselfs-->
     <section class="section">
         <div class="section-heading">
             <p class="section-kicker">Getting Started</p>
             <h2 class="section-title">Three simple steps.</h2>
         </div>
-        <div class="contact-grid">
-            <div class="contact-card">
-                <h3>1. Create an Account</h3>
-                <p>Put your required credentials in and get started.</p>
-            </div>
-            <div class="contact-card">
-                <h3>2. Submit Details</h3>
-                <p>Create a detailed application and wait for review.</p>
-            </div>
-            <div class="contact-card">
-                <h3>3. Explore Dashboard</h3>
-                <p>Review your request after submitting.</p>
+        <div class="fx-layer">
+            <div class="glass-grid-container">
+                <div class="contact-card">
+                    <div class="glass-inner-shell">
+                        <h3>1. Create an Account</h3>
+                        <p>Put your required credentials in and get started.</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <div class="glass-inner-shell">
+                        <h3>2. Submit Details</h3>
+                        <p>Create a detailed application and wait for review.</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <div class="glass-inner-shell">
+                        <h3>3. Explore Dashboard</h3>
+                        <p>Review your request after submitting.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
     
+
     <div class="footer-band">
         <strong>ClubCreate |</strong> KANJ NextGen
     </div>
 </main>
 
+<!--Reactive glass-->
+<script src="reactive.js"></script>
+<!--PWA-->
 <script>
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker
