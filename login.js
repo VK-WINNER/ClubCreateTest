@@ -7,10 +7,32 @@
         const button = document.getElementById("loginButton");
         const message = document.getElementById("message");
 
-        // If logged in, go straight to admin dashboard :D
+        function checkAdminAccess(userId) {
+            supabaseClient
+                .from("profiles")
+                .select("role")
+                .eq("id", userId)
+                .maybeSingle()
+                .then(function (result) {
+                    if (result.error) throw result.error;
+
+                    if (result.data && result.data.role === "admin") {
+                        window.location.href = "admin.html";
+                    } else {
+                        message.textContent = "Access denied: Sign in with Admin.";
+                        message.style.color = "#ff4d4d";
+                        supabaseClient.auth.signOut();
+                    }
+                })
+                .catch(function (error) {
+                    console.error(error);
+                    message.textContent = "Auth error";
+                });
+        }
+
         supabaseClient.auth.getSession().then(function (result) {
             if (result.data.session) {
-                window.location.href = "admin.html";
+                checkAdminAccess(result.data.session.user.id);
             }
         });
 
@@ -18,7 +40,7 @@
             const email = emailInput.value.trim();
             const password = passwordInput.value;
             if (!email || !password) {
-                message.textContent = "Enter email and password";
+                message.textContent = "Enter Email and Password";
                 return;
             }
             message.textContent = "Signing in...";
@@ -26,12 +48,12 @@
                 .signInWithPassword({ email: email, password: password })
                 .then(function (result) {
                     if (result.error) throw result.error;
-                    message.textContent = "Success! Loading...";
-                    window.location.href = "admin.html";
+                    checkAdminAccess(result.data.user.id);
                 })
                 .catch(function (error) {
                     console.error(error);
                     message.textContent = error.message;
+                    message.style.color = "#ff4d4d";
                 });
         };
 

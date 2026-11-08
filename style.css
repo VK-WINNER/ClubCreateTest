@@ -28,15 +28,65 @@ body {
     min-height: 100vh;
     color: var(--text);
     font-family: "Segoe UI", "Trebuchet MS", sans-serif;
-    background:
-            radial-gradient(circle at top left, rgba(235, 45, 45, 0.45), transparent 45%),
-            radial-gradient(circle at right 20%, rgba(45, 235, 140, 0.4), transparent 45%),
-            linear-gradient(135deg, #0a0f0c 0%, #111a14 48%, #090b10 100%) !important;
-    background-attachment: fixed !important;
+    position: relative;
+    background: linear-gradient(135deg, #0a0f0c 0%, #111a14 48%, #090b10 100%) !important;
+    overflow-x: hidden;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+    filter: blur(80px);
+}
+
+body::before {
+    top: -40%;
+    left: -40%;
+    width: 120vw;
+    height: 120vh;
+    background: radial-gradient(circle at center, rgba(235, 45, 45, 0.55), transparent 70%);
+    animation: constantFluidLeft 8s ease-in-out infinite alternate;
+}
+
+body::after {
+    top: -10%;
+    right: -40%;
+    width: 120vw;
+    height: 120vh;
+    background: radial-gradient(circle at center, rgba(45, 235, 140, 0.5), transparent 70%);
+    animation: constantFluidRight 6s ease-in-out infinite alternate;
+}
+
+@keyframes constantFluidLeft {
+    0% {
+        transform: translate(0px, 0px) scale(0.85) rotate(0deg);
+    }
+    50% {
+        transform: translate(120px, 80px) scale(1.2) rotate(15deg);
+    }
+    100% {
+        transform: translate(-60px, 140px) scale(0.95) rotate(-10deg);
+    }
+}
+
+@keyframes constantFluidRight {
+    0% {
+        transform: translate(0px, 0px) scale(1.25) rotate(0deg);
+    }
+    50% {
+        transform: translate(-140px, 90px) scale(0.85) rotate(-20deg);
+    }
+    100% {
+        transform: translate(70px, -110px) scale(1.1) rotate(12deg);
+    }
 }
 
 
-.summary-card, .metric-card, .contact-card, .glass, form, .form-card, .form-grid {
+
+.summary-card, .metric-card, .contact-card, .glass, .empty-state, .application-entry, .admin-stat, .application-card, .user-application-card, form, .form-card, .form-grid {
     --mouse-x: 50%;
     --mouse-y: 50%;
     --mouse-opacity: 0;
@@ -62,7 +112,7 @@ body {
     z-index: 2;
 }
 
-.summary-card::before, .metric-card::before, .contact-card::before, .glass::before, form::before, .form-card::before, .form-grid::before {
+.summary-card::before, .metric-card::before, .contact-card::before, .glass::before, .empty-state::before, .application-entry::before, .admin-stat::before, .application-card::before, .user-application-card::before, form::before, .form-card::before, .form-grid::before {
     content: "";
     position: absolute;
     inset: -5px;
@@ -73,7 +123,7 @@ body {
     transform: translate3d(0, 0, 0) !important;
 }
 
-.summary-card::after, .metric-card::after, .contact-card::after, .glass::after, form::after, .form-card::after, .form-grid::after {
+.summary-card::after, .metric-card::after, .contact-card::after, .glass::after, .empty-state::after, .application-entry::after, .admin-stat::after, .application-card::after, .user-application-card::after, form::after, .form-card::after, .form-grid::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -659,8 +709,40 @@ textarea {
 .applications-toolbar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
     margin-top: 16px;
+}
+
+.applications-toolbar .btn-accent,
+.applications-toolbar .btn-outline-accent {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+.applications-toolbar .btn-accent:hover,
+.applications-toolbar .btn-accent:focus {
+    transform: translateY(-1px) !important;
+}
+
+#clearApplicationsButton {
+    color: #c62828 !important;
+    background: rgba(198, 40, 40, 0.08) !important;
+    border: 1px solid rgba(198, 40, 40, 0.4) !important;
+}
+
+#clearApplicationsButton:hover,
+#clearApplicationsButton:focus {
+    color: #ffffff !important;
+    background: #c62828 !important;
+    border-color: #c62828 !important;
 }
 
 
@@ -669,6 +751,11 @@ textarea {
 .applications-board {
     display: grid;
     gap: 14px;
+    margin-top: 22px;
+}
+
+.applications-board .empty-state {
+    margin: 0;
 }
 
 
@@ -685,11 +772,9 @@ textarea {
 
 
 .admin-stat {
-    padding: 16px;
+    padding: 20px 22px !important;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-soft);
+    color: #ffffff;
 }
 
 
@@ -705,7 +790,7 @@ textarea {
 
 
 .admin-stat span {
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.68);
     line-height: 1.5;
 }
 
@@ -717,6 +802,7 @@ textarea {
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
+    margin-top: 18px;
 }
 
 
@@ -724,6 +810,53 @@ textarea {
 
 .admin-controls .form-control {
     flex: 1 1 280px;
+}
+
+.admin-panel .admin-controls .form-control {
+    background: rgba(10, 18, 14, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 999px !important;
+    color: #ffffff !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45) !important;
+    padding: 12px 18px !important;
+    height: auto !important;
+}
+
+.admin-panel .admin-controls .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.admin-panel .admin-controls .form-control:focus {
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    box-shadow: 0 0 0 3px rgba(22, 106, 61, 0.35) !important;
+}
+
+.admin-panel .hero-actions {
+    margin-top: 22px;
+}
+
+.admin-panel .hero-actions .btn-outline-accent {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    width: auto !important;
+    max-width: none !important;
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    -webkit-backdrop-filter: blur(18px) brightness(115%) saturate(140%);
+    backdrop-filter: blur(18px) brightness(115%) saturate(140%);
+}
+
+.admin-panel .hero-actions .btn-outline-accent:hover,
+.admin-panel .hero-actions .btn-outline-accent:focus {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: translateY(-1px) !important;
 }
 
 
@@ -740,28 +873,33 @@ textarea {
 
 
 .admin-meta-item {
-    padding: 6px 10px;
+    padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(22, 106, 61, 0.08);
-    color: var(--primary-dark);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.9rem;
     font-weight: 700;
+    -webkit-backdrop-filter: blur(14px) brightness(115%);
+    backdrop-filter: blur(14px) brightness(115%);
 }
 
 
 
 
 .admin-meta-item.message-error {
-    background: rgba(180, 35, 24, 0.1);
-    color: #b42318;
+    background: rgba(198, 40, 40, 0.22);
+    border-color: rgba(255, 120, 110, 0.45);
+    color: #ffb3ac;
 }
 
 
 
 
 .admin-meta-item.message-success {
-    background: rgba(6, 118, 71, 0.1);
-    color: #067647;
+    background: rgba(6, 118, 71, 0.22);
+    border-color: rgba(110, 231, 183, 0.4);
+    color: #9ff0cd;
 }
 
 
@@ -778,12 +916,17 @@ textarea {
 
 
 .application-card {
-    padding: 18px;
+    padding: 22px 24px !important;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-soft);
     margin-top: 14px;
+    color: #ffffff;
+}
+
+.user-application-card {
+    padding: 22px 24px !important;
+    border-radius: 22px;
+    margin-top: 14px;
+    color: #ffffff;
 }
 
 
@@ -831,11 +974,9 @@ textarea {
 
 
 .application-entry {
-    padding: 18px;
+    padding: 24px 26px !important;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-soft);
+    color: #ffffff;
 }
 
 
@@ -862,7 +1003,7 @@ textarea {
 
 
 .application-entry-time {
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.62);
     font-size: 0.88rem;
     white-space: nowrap;
 }
@@ -870,14 +1011,16 @@ textarea {
 
 
 
-.application-status {
+.application-status,
+.status-badge {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(22, 106, 61, 0.08);
-    color: var(--primary-dark);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
     font-size: 0.9rem;
     font-weight: 700;
     text-transform: capitalize;
@@ -886,36 +1029,39 @@ textarea {
 
 
 
-.application-status.status-pending {
-    background: rgba(180, 120, 24, 0.12);
-    color: #8a5a00;
+.application-status.status-pending,
+.status-badge.status-pending {
+    background: rgba(255, 190, 80, 0.16);
+    border-color: rgba(255, 190, 80, 0.35);
+    color: #ffd28a;
 }
 
 
 
 
-.application-status.status-approved {
-    background: rgba(6, 118, 71, 0.12);
-    color: #067647;
+.application-status.status-approved,
+.status-badge.status-approved {
+    background: rgba(110, 231, 183, 0.16);
+    border-color: rgba(110, 231, 183, 0.35);
+    color: #9ff0cd;
 }
 
 
 
 
-.application-status.status-rejected {
-    background: rgba(180, 35, 24, 0.1);
-    color: #b42318;
+.application-status.status-rejected,
+.status-badge.status-rejected {
+    background: rgba(255, 120, 110, 0.16);
+    border-color: rgba(255, 120, 110, 0.35);
+    color: #ffb3ac;
 }
 
 
 
 
 .empty-state {
-    padding: 22px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.7);
-    border: 1px dashed rgba(23, 48, 31, 0.18);
-    color: var(--muted);
+    padding: 26px 30px !important;
+    color: rgba(255, 255, 255, 0.72);
 }
 
 
@@ -937,7 +1083,7 @@ textarea {
     justify-content: space-between;
     gap: 14px;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(23, 48, 31, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 
@@ -951,7 +1097,7 @@ textarea {
 
 
 .summary-label {
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.62);
 }
 
 
@@ -1031,6 +1177,28 @@ textarea {
 
     .site-nav .navbar-nav > li > a {
         margin: 4px 8px;
+    }
+
+
+
+
+    .dashboard-page {
+        padding-top: 0;
+    }
+
+    .dashboard-page .site-nav.navbar-inverse {
+        position: relative;
+    }
+
+    .dashboard-page .site-nav .navbar-toggle {
+        display: none !important;
+    }
+
+    .dashboard-page .site-nav .navbar-collapse.collapse {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding-bottom: 12px;
     }
 
 

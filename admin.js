@@ -2,35 +2,53 @@
     "use strict";
 
     const tableName = "club_applications";
-    let allApplications = [];
 
     function id(name) {
         return document.getElementById(name);
     }
 
-    function loadApplications() {
-        setStatus("Loading applications...");
+    function loadUserApplications(userId) {
+        const list = id("userApplicationsList");
+        if (!list) return;
+
+        list.innerHTML = '<div class="loading-state">Loading your applications...</div>';
+
         supabaseClient
             .from(tableName)
             .select("*")
+            .eq("applicant_id", userId)
             .order("created_at", { ascending: false })
             .then(function (result) {
                 if (result.error) throw result.error;
-                allApplications = result.data || [];
-                renderApplications();
-                setStatus("Applications loaded", "message-success");
+
+                const apps = result.data || [];
+                if (apps.length === 0) {
+                    list.innerHTML = '<div class="empty-state">You haven\'t submitted any club applications yet.</div>';
+                    return;
+                }
+
+                list.innerHTML = apps.map(function (app) {
+                    let statusClass = "status-pending";
+                    if (app.status === "approved") statusClass = "status-approved";
+                    if (app.status === "rejected") statusClass = "status-rejected";
+
+                    return `
+                    <div class="user-application-card">
+                        <div class="card-header">
+                            <h3>${escape(app.proposed_name)}</h3>
+                            <span class="status-badge ${statusClass}">${escape(app.status.toUpperCase())}</span>
+                        </div>
+                        <div class="card-body">
+                            <p><b>Purpose:</b> ${escape(app.club_purpose)}</p>
+                            <p><b>Description:</b> ${escape(app.proposed_description)}</p>
+                        </div>
+                    </div>`;
+                }).join("");
             })
             .catch(function (error) {
-                console.error("Could not load applications:", error);
-                setStatus("Failed loading applications", "message-error");
+                console.error("Could not load user applications:", error);
+                list.innerHTML = '<div class="error-state">Error loading applications.</div>';
             });
-    }
-
-    function setStatus(text, type) {
-        const element = id("databaseStatus");
-        if (!element) return;
-        element.textContent = text;
-        element.className = type ? "admin-meta-item " + type : "admin-meta-item";
     }
 
     function escape(text) {
@@ -39,123 +57,7 @@
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
-
-    function formatDate(value) {
-        const date = new Date(value);
-        if (isNaN(date.getTime())) return "Unknown date";
-        return date.toLocaleString([], { year: "numeric", month: "short", day: "numeric" });
-    }
-
-    function formatStatus(value) {
-        const status = String(value || "pending");
-        return status.charAt(0).toUpperCase() + status.slice(1);
-    }
-
-    function statusClass(value) {
-        const status = String(value || "pending").toLowerCase().replace(/[^a-z0-9-]/g, "");
-        return "application-status status-" + status;
-    }
-
-    function renderApplications() {
-        const list = id("adminApplicationsList");
-        const search = (id("applicationSearch").value || "").toLowerCase();
-        const filtered = allApplications.filter(function (application) {
-            const text = [
-                application.proposed_name,
-                application.proposed_description,
-                application.club_purpose,
-                application.status,
-                application.applicant_id
-            ].join(" ").toLowerCase();
-            return text.includes(search);
-        });
-
-        let pending = 0;
-        let approved = 0;
-        allApplications.forEach(function (application) {
-            if (application.status === "pending") pending++;
-            if (application.status === "approved") approved++;
-        });
-
-        id("totalApplications").textContent = allApplications.length;
-        id("pendingApplications").textContent = pending;
-        id("approvedApplications").textContent = approved;
-        id("visibleCount").textContent = "Showing " + filtered.length + " applications";
-
-        if (filtered.length === 0) {
-            list.innerHTML = '<div class="empty-state">No applications found</div>';
-            return;
-        }
-
-        list.innerHTML = filtered.map(function (application) {
-            return `
-            <article class="application-card">
-                <div class="application-card-header">
-                    <div>
-                        <p class="application-card-kicker">Club Application</p>
-                        <h3>${escape(application.proposed_name)}</h3>
-                        <div class="application-entry-time">${escape(formatDate(application.created_at))}</div>
-                    </div>
-                    <span class="${statusClass(application.status)}">${escape(formatStatus(application.status))}</span>
-                </div>
-                <div class="application-card-body">
-                    <p><b>Purpose:</b> ${escape(application.club_purpose)}</p>
-                    <p><b>Description:</b> ${escape(application.proposed_description)}</p>
-                    <p><b>Applicant ID:</b> ${escape(application.applicant_id)}</p>
-                </div>
-                <div class="admin-actions">
-                    <button class="btn btn-accent approveApplication" data-id="${application.id}">Approve</button>
-                    <button class="btn btn-outline-accent rejectApplication" data-id="${application.id}">Reject</button>
-                    <button class="btn btn-danger deleteApplication" data-id="${application.id}">Delete</button>
-                </div>
-            </article>`;
-        }).join("");
-    }
-
-    function updateStatus(applicationId, status) {
-        supabaseClient
-            .from(tableName)
-            .update({ status: status })
-            .eq("id", applicationId)
-            .then(function (result) {
-                if (result.error) throw result.error;
-                loadApplications();
-            })
-            .catch(function (error) {
-                console.error("Could not update application:", error);
-            });
-    }
-
-    function deleteApplication(applicationId) {
-        if (!confirm("Delete this application?")) return;
-        supabaseClient
-            .from(tableName)
-            .delete()
-            .eq("id", applicationId)
-            .then(function (result) {
-                if (result.error) throw result.error;
-                loadApplications();
-            })
-            .catch(function (error) {
-                console.error("Could not delete application:", error);
-            });
-    }
-
-    function clearApplications() {
-        if (!confirm("Delete ALL applications?")) return;
-        supabaseClient
-            .from(tableName)
-            .delete()
-            .not("id", "is", null)
-            .then(function (result) {
-                if (result.error) throw result.error;
-                loadApplications();
-            })
-            .catch(function (error) {
-                console.error("Could not clear applications:", error);
-            });
+            .replace(/'/g, "'");
     }
 
     function logout() {
@@ -173,7 +75,14 @@
                     window.location.href = "login.html";
                     return;
                 }
-                loadApplications();
+
+                const user = result.data.session.user;
+                const welcome = id("welcomeMessage");
+                if (welcome && user.user_metadata && user.user_metadata.username) {
+                    welcome.textContent = "Welcome back, " + user.user_metadata.username + "!";
+                }
+
+                loadUserApplications(user.id);
             })
             .catch(function (error) {
                 console.error(error);
@@ -183,20 +92,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         protectPage();
-        id("refreshApplicationsButton").onclick = loadApplications;
-        id("clearApplicationsButton").onclick = clearApplications;
-        id("applicationSearch").oninput = renderApplications;
-        id("logoutButton").onclick = logout;
-        id("adminApplicationsList").onclick = function (event) {
-            if (event.target.classList.contains("deleteApplication")) {
-                deleteApplication(event.target.dataset.id);
-            }
-            if (event.target.classList.contains("approveApplication")) {
-                updateStatus(event.target.dataset.id, "approved");
-            }
-            if (event.target.classList.contains("rejectApplication")) {
-                updateStatus(event.target.dataset.id, "rejected");
-            }
-        };
+        const logoutBtn = id("logoutButton");
+        if (logoutBtn) logoutBtn.onclick = logout;
     });
 })();

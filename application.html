@@ -55,26 +55,51 @@
                 <h2 class="section-title">Tell Us all About Your Club</h2>
                 <p class="section-copy">Fill out the details thoroughly.</p>
             </div>
-
             <form id="applicationForm">
                 <div class="form-grid">
                     <div class="form-group" style="grid-column:1/-1;">
+                        <style>
+                            #proposed_name:focus {
+                                border-color: #ffffff !important;
+                                box-shadow: 0 0 8px rgba(255, 255, 255, 0.5) !important;
+                                outline: none !important;
+                            }
+                        </style>
                         <label for="proposed_name">Club Name</label>
-                        <input id="proposed_name" class="form-control" type="text" placeholder="Enter your club name">
+                        <input
+                                id="proposed_name"
+                                class="form-control"
+                                type="text"
+                                placeholder="Enter your club name"
+                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
                     </div>
+
                     <div class="form-group" style="grid-column: 1 / -1;">
+                        <style>
+                            #leader:focus, #proposed_description:focus {
+                                border-color: #ffffff !important;
+                                box-shadow: 0 0 8px rgba(255, 255, 255, 0.5) !important;
+                                outline: none !important;
+                            }
+                        </style>
                         <label for="leader">Select Club Leader</label>
-                        <select id="leader">
-                            <option value="none">Select</option>
-                            <option value="You">You</option>
-                            <option value="You do not have a leader">You do not have a leader</option>
-                            <option value="You know of someone who can be leader">You know of someone who can be leader</option>
+                        <select
+                                id="leader"
+                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
+                            <option value="none" style="background-color: #000000; color: #ffffff;">Select</option>
+                            <option value="You" style="background-color: #000000; color: #ffffff;">You</option>
+                            <option value="You do not have a leader" style="background-color: #000000; color: #ffffff;">You do not have a leader</option>
+                            <option value="You know of someone who can be leader" style="background-color: #000000; color: #ffffff;">You know of someone who can be leader</option>
                         </select>
                     </div>
                     <div class="form-group" style="grid-column:1/-1;">
                         <label for="proposed_description">Club Idea</label>
-                        <textarea id="proposed_description" placeholder="Describe your club idea"></textarea>
+                        <textarea
+                                id="proposed_description"
+                                placeholder="Describe your club idea"
+                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; font-family: inherit; width: 100%; box-sizing: border-box; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;"></textarea>
                     </div>
+
                 </div>
                 <div class="hero-actions">
                     <button class="btn btn-accent" type="submit">Submit Application</button>

@@ -1,11 +1,16 @@
 (function () {
     "use strict";
 
-    function showMessage(text) {
-        document.getElementById("message").textContent = text;
+    function showMessage(text, isError) {
+        const msgEl = document.getElementById("message");
+        msgEl.textContent = text;
+        if (isError) {
+            msgEl.style.color = "#ff4d4d";
+        } else {
+            msgEl.style.color = "";
+        }
     }
 
-    // Best effort: a failed profile row should not block login or signup.
     function saveProfile(user) {
         const userName = user.user_metadata ? user.user_metadata.username : "";
         if (!userName) return Promise.resolve();
@@ -20,7 +25,7 @@
     }
 
     function goToDashboard(text) {
-        showMessage(text);
+        showMessage(text, false);
         setTimeout(function () {
             window.location.href = "dashboard.html";
         }, 1000);
@@ -29,8 +34,8 @@
     document.getElementById("loginButton").addEventListener("click", function () {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
-        if (!email || !password) return showMessage("Enter email and password");
-        showMessage("Signing in...");
+        if (!email || !password) return showMessage("Enter email and password", true);
+        showMessage("Signing in...", false);
         supabaseClient.auth
             .signInWithPassword({ email: email, password: password })
             .then(function (result) {
@@ -40,7 +45,7 @@
                 });
             })
             .catch(function (error) {
-                showMessage(error.message);
+                showMessage(error.message, true);
             });
     });
 
@@ -48,28 +53,46 @@
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
         const userName = document.getElementById("username").value.trim();
+
         if (!email || !password || !userName) {
-            return showMessage("Enter username, email, and password");
+            return showMessage("Enter username, email, and password", true);
         }
-        showMessage("Creating account...");
-        supabaseClient.auth
-            .signUp({
-                email: email,
-                password: password,
-                options: { data: { username: userName } }
-            })
-            .then(function (result) {
-                if (result.error) throw result.error;
-                if (!result.data.session) {
-                    showMessage("Account created. Check your email to confirm it.");
+
+        showMessage("Checking username...", false);
+
+        supabaseClient
+            .from("profiles")
+            .select("username")
+            .eq("username", userName)
+            .maybeSingle()
+            .then(function (checkResult) {
+                if (checkResult.error) throw checkResult.error;
+
+                if (checkResult.data) {
+                    showMessage("Sorry! That username is taken! Try a new one...(hint:Think of Something unique for a change :D)", true);
                     return;
                 }
-                return saveProfile(result.data.user).then(function () {
-                    goToDashboard("Account created");
-                });
+
+                showMessage("Creating account...", false);
+                supabaseClient.auth
+                    .signUp({
+                        email: email,
+                        password: password,
+                        options: { data: { username: userName } }
+                    })
+                    .then(function (signUpResult) {
+                        if (signUpResult.error) throw signUpResult.error;
+                        return saveProfile(signUpResult.data.user);
+                    })
+                    .then(function () {
+                        goToDashboard("Account created!");
+                    })
+                    .catch(function (error) {
+                        showMessage(error.message, true);
+                    });
             })
             .catch(function (error) {
-                showMessage(error.message);
+                showMessage(error.message, true);
             });
     });
 })();
