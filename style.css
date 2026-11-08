@@ -1304,7 +1304,37 @@ textarea {
     margin: 30px auto !important;
     padding: 40px !important;
 }
+/* attempt to fix color*/
+@media (max-width: 767px) {
+    .navbar-inverse .navbar-collapse,
+    .navbar-inverse .navbar-form {
+        background-color: rgba(10, 15, 12, 0.85) !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
 
+    .navbar-inverse .navbar-nav .open .dropdown-menu {
+        background-color: rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .navbar-inverse .navbar-nav .open .dropdown-menu > li > a {
+        color: var(--text, #ffffff) !important;
+    }
+
+    .navbar-inverse .navbar-nav > li > a {
+        color: var(--text, #ffffff) !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+    }
+
+    .dropdown-menu {
+        background-color: rgba(17, 26, 20, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .dropdown-menu > li > a {
+        color: var(--text, #ffffff) !important;
+    }
+}
 
 
 
