@@ -12,8 +12,7 @@
         card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
         card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
         card.style.setProperty('--mouse-opacity', '1');
-
-        // Generate an active ripple drop pulse
+        
         if (!card.querySelector('.glass-ripple')) {
             const ripple = document.createElement('div');
             ripple.className = 'glass-ripple';
