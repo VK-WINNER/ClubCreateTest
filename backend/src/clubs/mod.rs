@@ -1,2 +1,4 @@
 pub mod club;
-pub mod applicationdb;
+pub mod clubsdb;
+pub mod clubiddb;
+pub mod api;
