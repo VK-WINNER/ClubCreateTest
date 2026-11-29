@@ -7,8 +7,12 @@ use crate::accounting::login::api::finish::login_finish;
 use crate::accounting::login::api::start::login_start;
 use crate::accounting::signup::api::finish::signup_finish;
 use crate::accounting::signup::api::start::signup_start;
+use crate::clubs::api::create_club_request::create_club;
 use crate::clubs::clubiddb::ClubIdDB;
 use crate::clubs::clubsdb::ClubsDB;
+use crate::clubs::api::approve_club::approve_club;
+use crate::clubs::api::clubs_to_approve::clubs_to_approve;
+use axum::routing::{get, post};
 use axum::routing::post;
 use axum::{Extension, Router};
 use axum_governor::{nz, GovernorConfigBuilder, GovernorLayer, PeerIp, Quota};
@@ -108,9 +112,12 @@ async fn main() {
     let app = Router::new()
         .route("/api/signup/start", post(signup_start))
         .route("/api/signup/finish", post(signup_finish))
-        .layer(GovernorLayer::new(signup_governor))
+        .route("/api/clubs/create", post(create_club))
+        .route("/api/clubs/pending", get(clubs_to_approve))
+        .route("/api/clubs/approve", post(approve_club))
         .route("/auth/login/start", post(login_start))
         .route("/auth/login/finish", post(login_finish))
+        .layer(GovernorLayer::new(signup_governor))
         .layer(Extension(Arc::new(state)));
 
     let listener = match TcpListener::bind("0.0.0.0:12212").await {
