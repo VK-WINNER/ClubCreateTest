@@ -9,16 +9,31 @@ pub struct Club {
     pub id: u64,
     pub created: u64,
     pub name: String,
+    pub about: String,
     pub owner_id: HashSet<u64>,
     pub member_ids: HashSet<u64>,
     pub is_approved: bool,
     pub approved_at: Option<u64>,
     pub approved_by: Option<u64>,
+    pub is_rejected: bool,
+    pub rejected_at: Option<u64>,
+    pub rejected_by: Option<u64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClubPublic {
+    pub id: u64,
+    pub created: u64,
+    pub name: String,
+    pub about: String,
+    pub owner_id: HashSet<u64>,
+    pub member_ids: HashSet<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClubCreation {
     pub name: String,
+    pub about: String,
     pub owner_id: HashSet<u64>,
 }
 
@@ -35,11 +50,15 @@ impl ClubCreation {
             id,
             created,
             name: self.name,
+            about: self.about,
             owner_id: self.owner_id,
             member_ids,
             is_approved: false,
             approved_at: None,
             approved_by: None,
+            is_rejected: false,
+            rejected_at: None,
+            rejected_by: None,
         }
     }
 }

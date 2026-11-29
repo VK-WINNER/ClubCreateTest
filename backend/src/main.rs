@@ -10,6 +10,8 @@ use crate::accounting::signup::api::finish::signup_finish;
 use crate::accounting::signup::api::start::signup_start;
 use crate::clubs::api::approve_club::approve_club;
 use crate::clubs::api::clubs_to_approve::clubs_to_approve;
+use crate::clubs::api::deny_club::deny_club;
+use crate::clubs::api::public_clubs::public_clubs;
 use crate::clubs::api::create_club_request::create_club;
 use crate::clubs::clubiddb::ClubIdDB;
 use crate::clubs::clubsdb::ClubsDB;
@@ -17,6 +19,7 @@ use axum::routing::{get, post};
 use axum::{Extension, Router};
 use axum_governor::{GovernorConfigBuilder, GovernorLayer, PeerIp, Quota, nz};
 use opaque_ke::{ServerLogin, ServerSetup};
+use socketioxide::SocketIo;
 use rand_core::{OsRng, RngCore};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -33,6 +36,7 @@ static CLUBS_DB: OnceCell<ClubsDB> = OnceCell::const_new();
 static CLUBID_DB: OnceCell<ClubIdDB> = OnceCell::const_new();
 
 pub mod accounting;
+pub mod chat;
 pub mod clubs;
 
 struct AppState {
@@ -76,7 +80,7 @@ async fn main() {
 
     let server_setup = get_server_setup();
 
-    let state = AppState {
+    let state = Arc::new(AppState {
         accounts_db: Arc::new(AccountsDB {
             env: acc_db_ref.env.clone(),
             db: acc_db_ref.db,
@@ -99,7 +103,7 @@ async fn main() {
         }),
         setup: Arc::new(server_setup),
         ongoing_logins: Mutex::new(HashMap::new()),
-    };
+    });
 
     let governor = GovernorConfigBuilder::default()
         .with_extractor(PeerIp::default())
@@ -113,6 +117,9 @@ async fn main() {
         .quota_default(Quota::requests_per_hour(nz!(2u32)))
         .finish()
         .unwrap();
+    let (socket_layer, io) = SocketIo::builder().with_state(state.clone()).build_layer();
+    chat::setup(io);
+
     let app = Router::new()
         .route("/api/admin/promote", post(promote_admin))
         .layer(GovernorLayer::new(promote))
@@ -122,9 +129,12 @@ async fn main() {
         .route("/api/clubs/pending", get(clubs_to_approve))
         .route("/auth/login/start", post(login_start))
         .route("/auth/login/finish", post(login_finish))
-        .layer(GovernorLayer::new(governor))
         .route("/api/clubs/approve", post(approve_club))
-        .layer(Extension(Arc::new(state)));
+        .route("/api/clubs/deny", post(deny_club))
+        .route("/api/clubs/public", get(public_clubs))
+        .layer(GovernorLayer::new(governor))
+        .layer(Extension(state))
+        .layer(socket_layer);
 
     let listener = match TcpListener::bind("0.0.0.0:12212").await {
         Ok(l) => l,
