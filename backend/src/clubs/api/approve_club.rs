@@ -41,6 +41,10 @@ pub async fn approve_club(
         return Err((StatusCode::CONFLICT, "Club is already approved".to_string()));
     }
 
+    if club.is_rejected {
+        return Err((StatusCode::CONFLICT, "Club is rejected".to_string()));
+    }
+
     let approved = state
         .clubs_db
         .approve_club(club.id, admin.user_id)
