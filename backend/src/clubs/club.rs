@@ -11,6 +11,9 @@ pub struct Club {
     pub name: String,
     pub owner_id: HashSet<u64>,
     pub member_ids: HashSet<u64>,
+    pub is_approved: bool,
+    pub approved_at: Option<u64>,
+    pub approved_by: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,7 +29,7 @@ impl ClubCreation {
             .unwrap_or_default()
             .as_secs();
 
-        let member_ids = self.owner_id.clone();
+        let member_ids = HashSet::new();
 
         Club {
             id,
@@ -34,6 +37,9 @@ impl ClubCreation {
             name: self.name,
             owner_id: self.owner_id,
             member_ids,
+            is_approved: false,
+            approved_at: None,
+            approved_by: None,
         }
     }
 }
@@ -41,7 +47,9 @@ impl ClubCreation {
 impl BytesEncode<'_> for Club {
     type EItem = Self;
 
-    fn bytes_encode(item: &Self::EItem) -> Result<Cow<'_, [u8]>, Box<dyn std::error::Error + Send + Sync>> {
+    fn bytes_encode(
+        item: &Self::EItem,
+    ) -> Result<Cow<'_, [u8]>, Box<dyn std::error::Error + Send + Sync>> {
         let config = bincode::config::standard();
         let bytes = bincode::serde::encode_to_vec(item, config)?;
         Ok(Cow::Owned(bytes))
@@ -51,7 +59,9 @@ impl BytesEncode<'_> for Club {
 impl<'a> BytesDecode<'a> for Club {
     type DItem = Self;
 
-    fn bytes_decode(bytes: &'a [u8]) -> Result<Self::DItem, Box<dyn std::error::Error + Send + Sync>> {
+    fn bytes_decode(
+        bytes: &'a [u8],
+    ) -> Result<Self::DItem, Box<dyn std::error::Error + Send + Sync>> {
         let config = bincode::config::standard();
         let (club, _) = bincode::serde::decode_from_slice(bytes, config)?;
         Ok(club)

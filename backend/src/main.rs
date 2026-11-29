@@ -1,4 +1,5 @@
 use crate::accounting::account::DefaultCipherSuite;
+use crate::accounting::admin::promote_admin;
 use crate::accounting::database::account_db::AccountsDB;
 use crate::accounting::database::emailid_db::EmailIdDB;
 use crate::accounting::database::usernameid_db::UsernameIdDB;
@@ -7,11 +8,14 @@ use crate::accounting::login::api::finish::login_finish;
 use crate::accounting::login::api::start::login_start;
 use crate::accounting::signup::api::finish::signup_finish;
 use crate::accounting::signup::api::start::signup_start;
+use crate::clubs::api::approve_club::approve_club;
+use crate::clubs::api::clubs_to_approve::clubs_to_approve;
+use crate::clubs::api::create_club_request::create_club;
 use crate::clubs::clubiddb::ClubIdDB;
 use crate::clubs::clubsdb::ClubsDB;
-use axum::routing::post;
+use axum::routing::{get, post};
 use axum::{Extension, Router};
-use axum_governor::{nz, GovernorConfigBuilder, GovernorLayer, PeerIp, Quota};
+use axum_governor::{GovernorConfigBuilder, GovernorLayer, PeerIp, Quota, nz};
 use opaque_ke::{ServerLogin, ServerSetup};
 use rand_core::{OsRng, RngCore};
 use sha2::{Digest, Sha256};
@@ -60,9 +64,7 @@ async fn main() {
         .get_or_init(|| async { ClubsDB::new().expect("failed to initialize clubs database") })
         .await;
     CLUBID_DB
-        .get_or_init(|| async {
-            ClubIdDB::new().expect("failed to initialize clubid database")
-        })
+        .get_or_init(|| async { ClubIdDB::new().expect("failed to initialize clubid database") })
         .await;
     ADMIN_TOKEN.get_or_init(make_admin_token);
 
@@ -99,18 +101,29 @@ async fn main() {
         ongoing_logins: Mutex::new(HashMap::new()),
     };
 
-    let signup_governor = GovernorConfigBuilder::default()
+    let governor = GovernorConfigBuilder::default()
         .with_extractor(PeerIp::default())
         .expect_connect_info()
         .quota_default(Quota::requests_per_second(nz!(2u32)))
         .finish()
         .unwrap();
+    let promote = GovernorConfigBuilder::default()
+        .with_extractor(PeerIp::default())
+        .expect_connect_info()
+        .quota_default(Quota::requests_per_hour(nz!(2u32)))
+        .finish()
+        .unwrap();
     let app = Router::new()
+        .route("/api/admin/promote", post(promote_admin))
+        .layer(GovernorLayer::new(promote))
         .route("/api/signup/start", post(signup_start))
         .route("/api/signup/finish", post(signup_finish))
-        .layer(GovernorLayer::new(signup_governor))
+        .route("/api/clubs/create", post(create_club))
+        .route("/api/clubs/pending", get(clubs_to_approve))
         .route("/auth/login/start", post(login_start))
         .route("/auth/login/finish", post(login_finish))
+        .layer(GovernorLayer::new(governor))
+        .route("/api/clubs/approve", post(approve_club))
         .layer(Extension(Arc::new(state)));
 
     let listener = match TcpListener::bind("0.0.0.0:12212").await {
@@ -125,8 +138,10 @@ async fn main() {
         listener,
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
-        .await
-        .expect("app start failed, is the port taken? no then the tcplistener wouldn't bind nvm idk :P");
+    .await
+    .expect(
+        "app start failed, is the port taken? no then the tcplistener wouldn't bind nvm idk :P",
+    );
 }
 
 fn get_server_setup() -> ServerSetup<DefaultCipherSuite> {
