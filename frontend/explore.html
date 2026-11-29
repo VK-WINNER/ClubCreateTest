@@ -22,11 +22,11 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
-<body class="page-shell dashboard-page">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page page--app">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
                 <span class="icon-bar"></span>
@@ -40,35 +40,68 @@
                 <li><a href="index.html">Home</a></li>
                 <li><a href="application.html">Apply to create</a></li>
                 <li><a href="userlogin.html">User Login</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
                 <li><a href="explore.html">Explore</a></li>
                 <li><a href="login.html">Admin</a></li>
             </ul>
         </div>
     </div>
 </nav>
-<main class="page-container">
+<main class="wrap">
     <section class="hero">
         <div>
-            <p class="hero-eyebrow">Explore</p>
+            <p class="eyebrow">Explore</p>
             <h1>DISCOVER CLUBS</h1>
+            <p class="hero-text">Find your people. Browse approved clubs, preview what they do, and join with one click.</p>
         </div>
-        <div class="summary-card" id="clubSummary">
+        <div class="card" id="clubSummary">
             <h3>Accepted Clubs</h3>
-            <p class="form-help">Browse and join approved clubs</p>
+            <p class="hint" id="clubSummaryText">Browse and join approved clubs</p>
+            <div class="info">
+                <div class="info-row"><span class="info-key">Available clubs</span><span class="info-val" id="availableCount">—</span></div>
+                <div class="info-row"><span class="info-key">Your memberships</span><span class="info-val" id="joinedCount">—</span></div>
+            </div>
         </div>
     </section>
 
     <section class="section">
-        <div class="section-heading">
-            <p class="section-kicker">Available Clubs</p>
+        <div class="section-head">
+            <p class="eyebrow">Available Clubs</p>
             <h2 class="section-title">Clubs</h2>
+            <p class="section-text">Search by name or filter by category. Membership updates instantly across both pages.</p>
         </div>
-        <div id="clubsList" class="applications-board">
-            <div class="empty-state">Loading clubs...</div>
+
+        <div class="filters">
+            <div class="field">
+                <label for="clubSearch">Search clubs</label>
+                <div class="input-wrap">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="search" id="clubSearch" class="input" placeholder="Try &quot;coding&quot;, &quot;art&quot;, or &quot;service&quot;..." autocomplete="off">
+                </div>
+            </div>
+           <!-- <div class="field">
+                <label for="categoryFilter">Category</label>
+                <div class="input-wrap">
+                    <select id="categoryFilter" class="input">
+                        <option value="all">All categories</option>
+                    </select>
+                    <i class="fa fa-chevron-down" aria-hidden="true"></i>
+                </div>
+            </div> -->
+        </div>
+
+        <div class="results">
+            <span id="clubResultsCount" aria-live="polite">Loading clubs...</span>
+            <span id="membershipHint"><i class="fa fa-refresh"></i>Join or leave and both pages stay in sync</span>
+        </div>
+        <div class="msg" id="clubMessage" role="status" aria-live="polite"></div>
+
+        <div id="clubsList" class="grid-2" aria-live="polite">
+            <div class="card empty">Loading clubs...</div>
         </div>
     </section>
 
-    <div class="footer-band">
+    <div class="footer">
         <strong>ClubCreate</strong> explore and join clubs.
     </div>
 </main>
@@ -76,7 +109,7 @@
 <!--Supabase-->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="reactive.js"></script>
+<script src="explore.js"></script>
 <!--PWA-->
 <script>
     if ("serviceWorker" in navigator) {
@@ -86,5 +119,7 @@
             .catch(() => {});
     }
 </script>
+<!--bubblesss-->
+<script src="reactive.js"></script>
 </body>
 </html>

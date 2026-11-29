@@ -1,10 +1,12 @@
-const CACHE_NAME = "kids-club-cache-v8";
+const CACHE_NAME = "kids-club-cache-v10";
 
 const files = [
     "./",
     "./index.html",
     "./application.html",
     "./dashboard.html",
+    "./clubchat.html",
+    "./clubchat.js",
     "./admin.html",
     "./login.html",
     "./userlogin.html",

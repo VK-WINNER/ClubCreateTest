@@ -22,12 +22,12 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 
-<body class="page-shell">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
                 <span class="icon-bar"></span>
@@ -40,29 +40,29 @@
             <ul class="nav navbar-nav navbar-right">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="application.html">Apply</a></li>
-                <li><a href="dashboard.html">Club Dashboard</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
                 <li><a href="userlogin.html">User Login</a></li>
                 <li><a href="login.html">Admin Panel</a></li>
             </ul>
         </div>
     </div>
 </nav>
-<!--Basic intro-->
-<main class="page-container">
+
+<main class="wrap">
     <section class="hero">
-        <div>
-            <p class="hero-eyebrow">ClubCreate</p>
+        <div class="hero-copy">
+            <p class="eyebrow">ClubCreate</p>
             <h1>Easy Applications and Get your own club today!</h1>
-            <p class="lead-copy">ClubCreate allows any student with their own great idea to apply to create their own club!</p>
-            <div class="hero-actions">
-                <a class="btn btn-accent fa fa-sign-in" href="login.html"> Login or Sign Up!</a>
-            </div>
+            <p class="hero-text">ClubCreate allows any student with their own great idea to apply to create their own club!</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-main fa fa-sign-in" href="userlogin.html"> Login or Sign Up!</a>
         </div>
 
-        <div class="fx-layer">
-            <div class="summary-card">
+        <div class="hero-aside">
+            <div class="card">
                 <h3>Your club should be :</h3>
-                <ul class="story-list">
+                <ul class="bullets">
                     <li>User Friendly</li>
                     <li>Creative</li>
                     <li>Open to All ideas</li>
@@ -71,61 +71,50 @@
             </div>
         </div>
     </section>
-    <!--Specialty or uniqueness :D-->
+
     <section class="section" id="about">
-        <div class="section-heading">
-            <p class="section-kicker">Club Services</p>
+        <div class="section-head">
+            <p class="eyebrow">Club Services</p>
             <h2 class="section-title">What you can do with ClubCreate</h2>
         </div>
-        <div class="fx-layer">
-            <div class="metric-strip" style="display: flex; gap: 5rem; flex-wrap: wrap; justify-content: center; width: 100%;">
-                <div class="metric-card">
-                    <strong>Create your own club</strong>
-                    <span>You can apply any time and as much as you would like.</span>
-                </div>
-                <div class="metric-card">
-                    <strong>Leadership</strong>
-                    <span>Lead your own club and invite others to join you!</span>
-                </div>
-                <div class="metric-card">
-                    <strong>Explore and Get involved</strong>
-                    <span>You can explore new clubs in the dashboard to get involved.</span>
-                </div>
+        <div class="stats" style="display: flex; gap: 5rem; flex-wrap: wrap; justify-content: center; width: 100%;">
+            <div class="card stat">
+                <strong>Create your own club</strong>
+                <span>You can apply any time and as much as you would like.</span>
+            </div>
+            <div class="card stat">
+                <strong>Leadership</strong>
+                <span>Lead your own club and invite others to join you!</span>
+            </div>
+            <div class="card stat">
+                <strong>Explore and Get involved</strong>
+                <span>You can explore new clubs in the dashboard to get involved.</span>
             </div>
         </div>
     </section>
-    <!-- Easy steps for the noobs to know how to make a club themselves-->
+
     <section class="section">
-        <div class="section-heading">
-            <p class="section-kicker">Getting Started</p>
+        <div class="section-head">
+            <p class="eyebrow">Getting Started</p>
             <h2 class="section-title">Three simple steps.</h2>
         </div>
-        <div class="fx-layer">
-            <div class="glass-grid-container">
-                <div class="contact-card">
-                    <div class="glass-inner-shell">
-                        <h3>1. Create an Account</h3>
-                        <p>Put your required credentials in and get started.</p>
-                    </div>
-                </div>
-                <div class="contact-card">
-                    <div class="glass-inner-shell">
-                        <h3>2. Submit Details</h3>
-                        <p>Create a detailed application and wait for review.</p>
-                    </div>
-                </div>
-                <div class="contact-card">
-                    <div class="glass-inner-shell">
-                        <h3>3. Explore Dashboard</h3>
-                        <p>Review your request after submitting.</p>
-                    </div>
-                </div>
+        <div class="grid-3">
+            <div class="card">
+                <h3>1. Create an Account</h3>
+                <p>Put your required credentials in and get started.</p>
+            </div>
+            <div class="card">
+                <h3>2. Submit Details</h3>
+                <p>Create a detailed application and wait for review.</p>
+            </div>
+            <div class="card">
+                <h3>3. Explore Dashboard</h3>
+                <p>Review your request after submitting.</p>
             </div>
         </div>
     </section>
-    
 
-    <div class="footer-band">
+    <div class="footer">
         <strong>ClubCreate |</strong> KANJ NextGen
     </div>
 </main>

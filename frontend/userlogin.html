@@ -20,34 +20,35 @@
     <meta name="apple-mobile-web-app-title" content="ClubCreate">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script defer src="userlogin.js"></script>
 </head>
-<body class="page-shell">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <a class="navbar-brand" href="index.html">ClubCreate</a>
         </div>
         <ul class="nav navbar-nav navbar-right">
             <li><a href="index.html">Home</a></li>
             <li><a href="application.html">Apply</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
             <li><a href="userlogin.html">User Login</a></li>
             <li><a href="login.html">Admin</a></li>
         </ul>
     </div>
 </nav>
 
-<main class="page-container">
+<main class="wrap">
     <section class="hero">
         <div style="width: 100% !important; max-width: 850px !important; margin: 60px auto; padding: 30px; transform: scale(1.2); transform-origin: top center; box-sizing: border-box;">
-            <p class="hero-eyebrow" style="margin-bottom: 12px; font-size: 1.15rem !important;">User Account</p>
+            <p class="eyebrow" style="margin-bottom: 12px; font-size: 1.15rem !important;">User Account</p>
             <h1 style="margin-bottom: 12px; font-size: 2.8rem !important;">Login to ClubCreate</h1>
-            <p class="lead-copy" style="margin-bottom: 40px; font-size: 1.2rem !important;">Sign in to submit and manage your club applications.</p>
+            <p class="hero-text" style="margin-bottom: 40px; font-size: 1.2rem !important;">Sign in to submit and manage your club applications.</p>
 
-            <div class="summary-card" style="width: 100% !important; max-width: 100% !important; min-width: 100% !important; padding: 60px 45px !important; box-sizing: border-box !important; display: block !important;">
+            <div class="card" style="width: 100% !important; max-width: 100% !important; min-width: 100% !important; padding: 60px 45px !important; box-sizing: border-box !important; display: block !important;">
 
                 <div class="form-group" style="margin-bottom: 35px !important; width: 100% !important;">
                     <label style="display: block !important; margin-bottom: 14px; font-weight: 500; font-size: 1.15rem !important;">Email</label>
@@ -79,23 +80,23 @@
                             style="width: 100% !important; min-width: 100% !important; padding: 18px !important; box-sizing: border-box !important; font-size: 1.15rem !important; height: auto !important; background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important;">
                 </div>
 
-                <button id="loginButton" class="btn btn-accent" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important; margin-bottom: 15px !important;">
+                <button id="loginButton" class="btn btn-main" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important; margin-bottom: 15px !important;">
                     <i class="fa fa-sign-in"></i>
                     Login
                 </button>
 
-                <button id="signupButton" class="btn btn-outline-accent" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important;">
+                <button id="signupButton" class="btn btn-ghost" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important;">
                     Create Account
                 </button>
 
-                <p id="message" class="message-line" style="margin-top: 15px;"></p>
+                <p id="message" class="msg" style="margin-top: 15px;"></p>
             </div>
         </div>
 
 
-        <div class="summary-card">
+        <div class="card">
             <h3>User Access</h3>
-            <ul class="story-list">
+            <ul class="bullets">
                 <li>Save your login.</li>
                 <li>View submitted applications.</li>
                 <li>Submit new club ideas anytime.</li>

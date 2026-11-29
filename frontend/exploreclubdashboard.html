@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Club Preview | ClubCreate</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f0c">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icon-120.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <meta name="application-name" content="ClubCreate">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="ClubCreate">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body class="page page--app">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="index.html">ClubCreate</a>
+        </div>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="application.html">Apply to create</a></li>
+                <li><a href="userlogin.html">User Login</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="login.html">Admin</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<main class="wrap" id="clubPreview">
+    <section class="section" id="loadingState">
+        <div class="card empty"><i class="fa fa-spinner fa-spin"></i> Loading club preview...</div>
+    </section>
+
+    <section class="section" id="notFoundState" hidden>
+        <div class="card empty">
+            <p class="eyebrow">Club not found</p>
+            <h2>We couldn't find that club</h2>
+            <p id="notFoundMessage">The club may have been removed, or the link is missing a valid club ID.</p>
+            <a class="btn btn-main" href="explore.html"><i class="fa fa-arrow-left"></i> Back to Explore</a>
+        </div>
+    </section>
+
+    <div id="clubContent" hidden>
+        <section class="hero">
+            <div>
+                <a href="explore.html"><i class="fa fa-arrow-left"></i> Back to Explore</a>
+                <div>
+                    <span class="tag" id="clubCategory">Category</span>
+                    <span><i class="fa fa-check-circle"></i> <span id="clubStatusText">Accepted club</span></span>
+                </div>
+                <h1 id="clubName">Club Name</h1>
+                <p class="hero-text" id="clubDescription">Club description</p>
+                <p class="purpose" id="clubPurpose"></p>
+                <div class="meta-row">
+                    <span class="pill"><i class="fa fa-calendar"></i> <span id="heroMeetingTime">—</span></span>
+                    <span class="pill"><i class="fa fa-map-marker"></i> <span id="heroLocation">—</span></span>
+                </div>
+            </div>
+            <aside class="card">
+                <p class="eyebrow">Membership</p>
+                <h2 id="membershipStatus">Not a member yet</h2>
+                <p class="hint" id="membershipDetail">Join this club to keep up with announcements and events.</p>
+                <div class="member-count"><strong id="memberCount">0</strong><span>current members</span></div>
+                <button class="btn btn-success" id="membershipButton" type="button" aria-pressed="false">
+                    <i class="fa fa-user-plus"></i> Join Club
+                </button>
+            </aside>
+        </section>
+
+        <div class="msg" id="previewMessage" role="status" aria-live="polite"></div>
+
+        <section class="section">
+            <div class="section-head">
+                <p class="eyebrow">At a glance</p>
+                <h2 class="section-title">Club details</h2>
+            </div>
+            <div class="grid-2">
+                <article class="card">
+                    <h3>Meeting &amp; location</h3>
+                    <div class="info" id="clubDetails"></div>
+                </article>
+                <article class="card">
+                    <h3>Club Speciality</h3>
+                    <div class="info" id="clubHighlights"></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <p class="eyebrow">Public updates</p>
+                <h2 class="section-title">Announcements &amp; upcoming events</h2>
+                <p class="section-text">A read-only preview of recent club updates so you can see how active the community is.</p>
+            </div>
+            <div class="stack" id="announcementsList" aria-live="polite">
+                <div class="card empty">Loading announcements...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <p class="eyebrow">Who's here</p>
+                <h2 class="section-title">Members</h2>
+                <p class="section-text" id="rosterCopy">A preview of the members and officers behind this club.</p>
+            </div>
+            <div class="roster" id="membersList" aria-live="polite"></div>
+        </section>
+    </div>
+
+    <div class="footer">
+        <strong>ClubCreate</strong> | Find your community.
+    </div>
+</main>
+
+<!--Supabase-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="exploreclubdashboard.js"></script>
+<!--PWA-->
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+            .register("service-worker.js", { updateViaCache: "none" })
+            .then(registration => registration.update())
+            .catch(() => {});
+    }
+</script>
+</body>
+</html>

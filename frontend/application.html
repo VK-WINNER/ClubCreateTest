@@ -22,14 +22,14 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=17">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script defer src="application.js"></script>
+    <script defer src="application.js?v=10"></script>
 </head>
-<body class="page-shell">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
                 <span class="icon-bar"></span>
@@ -50,27 +50,27 @@
     </div>
 </nav>
 
-<main class="page-container">
+<main class="wrap">
     <section class="hero">
         <div>
             <h3>Application</h3>
-            <p class="hero-eyebrow">All yours</p>
-            <div id="formMessage" class="message-line"></div>
+            <p class="eyebrow">All yours</p>
+            <div id="formMessage" class="msg"></div>
         </div>
     </section>
 
     <section class="form-shell">
-        <div class="form-card">
-            <div class="section-heading">
-                <p class="section-kicker">Club Request</p>
+        <div class="card">
+            <div class="section-head">
+                <p class="eyebrow">Club Request</p>
                 <h2 class="section-title">Tell Us all About Your Club</h2>
-                <p class="section-copy">Fill out the details thoroughly.</p>
+                <p class="section-text">Fill out the details thoroughly.</p>
             </div>
             <form id="applicationForm">
                 <div class="form-grid">
                     <div class="form-group" style="grid-column:1/-1;">
                         <style>
-                            #proposed_name:focus {
+                            #proposed_name:focus, #club_purpose:focus {
                                 border-color: #ffffff !important;
                                 box-shadow: 0 0 8px rgba(255, 255, 255, 0.5) !important;
                                 outline: none !important;
@@ -82,6 +82,16 @@
                                 class="form-control"
                                 type="text"
                                 placeholder="Enter your club name"
+                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
+                    </div>
+
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label for="club_purpose">Club Purpose</label>
+                        <input
+                                id="club_purpose"
+                                class="form-control"
+                                type="text"
+                                placeholder="What is the main goal of this club?"
                                 style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
                     </div>
 
@@ -103,6 +113,7 @@
                             <option value="You know of someone who can be leader" style="background-color: #000000; color: #ffffff;">You know of someone who can be leader</option>
                         </select>
                     </div>
+
                     <div class="form-group" style="grid-column:1/-1;">
                         <label for="proposed_description">Club Idea</label>
                         <textarea
@@ -112,14 +123,14 @@
                     </div>
 
                 </div>
-                <div class="hero-actions">
-                    <button class="btn btn-accent" type="submit">Submit Application</button>
+                <div class="actions">
+                    <button class="btn btn-main" type="submit">Submit Application</button>
                 </div>
             </form>
         </div>
     </section>
 
-    <div class="footer-band">
+    <div class="footer">
         <strong>ClubCreate</strong> will let you know within 3-5 business days whether your application was accepted or not.
     </div>
 </main>

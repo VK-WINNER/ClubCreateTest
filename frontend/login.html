@@ -20,14 +20,14 @@
     <meta name="apple-mobile-web-app-title" content="ClubCreate">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script defer src="login.js"></script>
 </head>
-<body class="page-shell">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <a class="navbar-brand" href="index.html">ClubCreate</a>
         </div>
@@ -39,14 +39,14 @@
     </div>
 </nav>
 
-<main class="page-container">
+<main class="wrap">
     <section class="hero">
         <div style="width: 100% !important; max-width: 850px !important; margin: 60px auto; padding: 30px; transform: scale(1.2); transform-origin: top center; box-sizing: border-box;">
-            <p class="hero-eyebrow" style="margin-bottom: 12px; font-size: 1.15rem !important;">Admin Access</p>
+            <p class="eyebrow" style="margin-bottom: 12px; font-size: 1.15rem !important;">Admin Access</p>
             <h1 style="margin-bottom: 12px; font-size: 2.8rem !important;">ClubCreate</h1>
-            <p class="lead-copy" style="margin-bottom: 40px; font-size: 1.2rem !important;">!ADMINSTRATORS ONLY!</p>
+            <p class="hero-text" style="margin-bottom: 40px; font-size: 1.2rem !important;">!ADMINSTRATORS ONLY!</p>
 
-            <div class="summary-card" style="width: 100% !important; max-width: 100% !important; min-width: 100% !important; padding: 60px 45px !important; box-sizing: border-box !important; display: block !important;">
+            <div class="card" style="width: 100% !important; max-width: 100% !important; min-width: 100% !important; padding: 60px 45px !important; box-sizing: border-box !important; display: block !important;">
                 <h3 style="margin-top: 0; margin-bottom: 40px; font-size: 2rem !important;">Admin Login</h3>
 
                 <div class="form-group" style="margin-bottom: 35px !important; width: 100% !important;">
@@ -71,26 +71,26 @@
                             style="width: 100% !important; min-width: 100% !important; padding: 18px !important; box-sizing: border-box !important; font-size: 1.15rem !important; height: auto !important; background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important;">
                 </div>
 
-                <button id="loginButton" class="btn btn-accent" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important;">
+                <button id="loginButton" class="btn btn-main" type="button" style="width: 100% !important; min-width: 100% !important; padding: 18px !important; font-size: 1.25rem !important; font-weight: 600 !important; height: auto !important;">
                     <i class="fa fa-lock"></i>
                     Login
                 </button>
-                <p id="message" class="message-line" style="margin-top: 15px;"></p>
+                <p id="message" class="msg" style="margin-top: 15px;"></p>
             </div>
         </div>
 
 
 
 
-        <div class="summary-card" style="font-size: 1.25rem; padding: 24px; max-width: 500px; border: 1px solid #ccc; border-radius: 8px;">
+        <div class="card" style="font-size: 1.25rem; padding: 24px; max-width: 500px; border: 1px solid #ccc; border-radius: 8px;">
             <h3 style="font-size: 1.75rem; margin-top: 0;">Protected</h3>
-            <ul class="story-list" style="line-height: 1.6;">
+            <ul class="bullets" style="line-height: 1.6;">
                 <li>Please do not tamper with this website</li>
                 <li>Protected With authentication.</li>
                 <li>RLS.</li>
             </ul>
         </div>
-
+    </section>
 </main>
 <svg xmlns="http://w3.org" style="position: absolute; width: 0; height: 0;" aria-hidden="true" focusable="false">
     <defs>

@@ -22,14 +22,14 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script defer src="dashboard.js"></script>
+    <script defer src="dashboard.js?v=2"></script> 
 </head>
-<body class="page-shell dashboard-page">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page page--app">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
                 <span class="icon-bar"></span>
@@ -44,6 +44,7 @@
                 <li><a href="application.html">Apply to create</a></li>
                 <li><a href="userlogin.html">User Login</a></li>
                 <li><a href="explore.html">Explore</a></li>
+                <li><a href="clubchat.html">Club chat</a></li>
                 <li><a href="login.html">Admin</a></li>
                 <li><a href="#" id="logoutButton">Logout</a></li>
             </ul>
@@ -51,53 +52,59 @@
     </div>
 </nav>
 
-<main class="page-container">
+<main class="wrap">
     <section class="hero">
         <div>
-            <p class="hero-eyebrow">Dashboard</p>
-            <h1>Your application requests</h1>
-            <p class="lead-copy">Review your submitted applications below. You can add another application or remove your applications.</p>
+            <p class="eyebrow">Dashboard</p>
+            <h1>Find everything</h1>
+            <p class="hero-text">Review your submitted applications below. You can add another application or remove your applications. You can also view your joined clubs and go to the respective dashboards!</p>
         </div>
-        <div class="summary-card" id="applicationSummary">
+        <div class="card" id="applicationSummary">
             <h3>Latest Application</h3>
-            <p class="form-help">Loading application details...</p>
+            <p class="hint">Loading application details...</p>
         </div>
     </section>
-
     <section class="section">
-        <div class="section-heading">
-            <p class="section-kicker">Saved Applications</p>
-            <h2 class="section-title">Your Applications (<span id="applicationCount">0</span>)</h2>
+        <div class="section-head">
+            <p class="eyebrow">My Memberships</p>
+            <h2 class="section-title">Clubs</h2>
         </div>
-        <div class="applications-toolbar">
-            <a class="btn btn-accent" href="application.html">
-                <i class="fa fa-plus"></i>
-                Make Another Application
+        <div class="toolbar">
+            <a class="btn btn-main" href="explore.html">
+                <i class="fa fa-search"></i>
+                Explore More Clubs
             </a>
-            <button type="button" id="clearApplicationsButton" class="btn btn-outline-accent">
+            <button type="button" id="clearApplicationsButton" class="btn btn-ghost">
                 <i class="fa fa-trash"></i>
                 Delete all
             </button>
         </div>
-        <div id="applicationsList" class="applications-board">
-            <div class="empty-state">Loading applications...</div>
+        <div id="joinedClubsList" class="stack">
+            <div class="card empty">Loading joined clubs...</div>
         </div>
     </section>
 
-    <div class="footer-band">
+    <section class="section">
+        <div class="section-head">
+            <p class="eyebrow">Saved Applications</p>
+            <h2 class="section-title">Your Applications (<span id="applicationCount">0</span>)</h2>
+        </div>
+        <div class="toolbar">
+            <a class="btn btn-main" href="application.html">
+                <i class="fa fa-plus"></i>
+                Create an Application
+            </a>
+        </div>
+        <div id="applicationsList" class="stack">
+            <div class="card empty">Loading applications...</div>
+        </div>
+    </section>
+
+    <div class="footer">
         <strong>ClubCreate</strong> saved application page.
     </div>
 </main>
-<svg xmlns="http://w3.org" style="position: absolute; width: 0; height: 0;" aria-hidden="true" focusable="false">
-    <defs>
-        <filter id="glass-filter">
-            <feTurbulence type="fractalNoise" baseFrequency="0.003" numOctaves="2" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </defs>
-</svg>
-
-<!--Reactive glass-->
+<!--bubblesss-->
 <script src="reactive.js"></script>
 <!--PWA-->
 <script>

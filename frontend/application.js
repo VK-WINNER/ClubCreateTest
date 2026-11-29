@@ -12,7 +12,7 @@
         const target = document.getElementById("formMessage");
         if (!target) return;
         target.textContent = text;
-        target.className = type ? "message-line " + type : "message-line";
+        target.className = type ? "msg msg--" + type : "msg";
     }
 
     function getSessionUser() {
@@ -26,23 +26,31 @@
         return {
             applicant_id: user.id,
             proposed_name: readField("proposed_name"),
-            club_purpose: readField("leader"),
+            club_purpose: readField("club_purpose"),
             proposed_description: readField("proposed_description"),
+            proposed_leader: readField("leader"), // Correctly targets the new column
             status: "pending"
         };
     }
 
     function validateApplication(application) {
         if (!application.proposed_name) {
-            setMessage("Enter a name for your club.", "message-error");
+            setMessage("Enter a name for your club.", "error");
             return false;
         }
-        if (application.club_purpose === "none" || !application.club_purpose) {
-            setMessage("Please select a club leader choice.", "message-error");
+
+        if (!application.club_purpose) {
+            setMessage("Enter a purpose for your club.", "error");
             return false;
         }
+
+        if (application.proposed_leader === "none" || !application.proposed_leader) {
+            setMessage("Please select a club leader choice.", "error");
+            return false;
+        }
+
         if (!application.proposed_description) {
-            setMessage("Describe your club idea.", "message-error");
+            setMessage("Describe your club idea.", "error");
             return false;
         }
         return true;
@@ -53,7 +61,7 @@
         getSessionUser()
             .then(function (user) {
                 if (!user) {
-                    setMessage("Please log in before submitting an application!", "message-error");
+                    setMessage("Please log in before submitting an application!", "error");
                     return;
                 }
                 const application = buildApplication(user);
@@ -62,12 +70,12 @@
                 return supabaseClient.from(tableName).insert(application).then(function (result) {
                     if (result.error) throw result.error;
                     form.reset();
-                    setMessage("Application submitted! You will receive results within 3-5 business days.", "message-success");
+                    setMessage("Application submitted! You will receive results within 3-5 business days.", "success");
                 });
             })
             .catch(function (error) {
                 console.error("Could not submit application:", error);
-                setMessage(error.message || "Could not submit application! Please try again...", "message-error");
+                setMessage(error.message || "Could not submit application! Please try again...", "error");
             });
     }
 

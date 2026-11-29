@@ -20,14 +20,14 @@
     <meta name="apple-mobile-web-app-title" content="ClubCreate">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script defer src="admin.js"></script>
 </head>
-<body class="page-shell">
-<nav class="navbar navbar-inverse navbar-fixed-top site-nav">
-    <div class="page-container">
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
         <div class="navbar-header">
             <a class="navbar-brand" href="index.html">ClubCreate</a>
         </div>
@@ -42,43 +42,43 @@
 </nav>
 
 
-<main class="page-container">
-    <section class="section admin-panel">
-        <div class="section-heading">
-            <p class="section-kicker">ADMIN PANEL</p>
+<main class="wrap">
+    <section class="section admin">
+        <div class="section-head">
+            <p class="eyebrow">ADMIN PANEL</p>
             <h1 class="section-title">Manage Applications</h1>
         </div>
 
 
-        <div class="admin-stats">
-            <div class="admin-stat">
+        <div class="stats stats--auto">
+            <div class="card stat">
                 <strong id="totalApplications">0</strong>
                 <span>All Applications</span>
             </div>
-            <div class="admin-stat">
+            <div class="card stat">
                 <strong id="pendingApplications">0</strong>
                 <span>Pending Review</span>
             </div>
-            <div class="admin-stat">
+            <div class="card stat">
                 <strong id="approvedApplications">0</strong>
                 <span>Approved</span>
             </div>
         </div>
 
 
-        <div class="hero-actions">
-            <button id="refreshApplicationsButton" class="btn btn-outline-accent">
+        <div class="actions">
+            <button id="refreshApplicationsButton" class="btn btn-ghost">
                 <i class="fa fa-refresh"></i>
                 Refresh
             </button>
-            <button id="clearApplicationsButton" class="btn btn-outline-accent">
+            <button id="clearApplicationsButton" class="btn btn-ghost">
                 <i class="fa fa-trash"></i>
                 Clear All
             </button>
         </div>
 
 
-        <div class="admin-controls">
+        <div class="search-row">
             <input
                     id="applicationSearch"
                     class="form-control"
@@ -87,19 +87,19 @@
         </div>
 
 
-        <div class="admin-meta">
-            <div id="databaseStatus" class="admin-meta-item">Checking Database...</div>
-            <div id="visibleCount" class="admin-meta-item">Showing 0 Applications</div>
+        <div class="chips">
+            <div id="databaseStatus" class="chip">Checking Database...</div>
+            <div id="visibleCount" class="chip">Showing 0 Applications</div>
         </div>
 
 
-        <div id="adminApplicationsList" class="applications-board">
-            <div class="empty-state">Loading Applications...</div>
+        <div id="adminApplicationsList" class="stack">
+            <div class="card empty">Loading Applications...</div>
         </div>
     </section>
 
 
-    <div class="footer-band">
+    <div class="footer">
         <strong>ClubCreate</strong>
         Admin Dashboard
     </div>
@@ -117,4 +117,3 @@
 </script>
 </body>
 </html>
-
