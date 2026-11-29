@@ -1,10 +1,11 @@
-use std::sync::Arc;
-use axum::{Extension, Json};
-use axum::http::StatusCode;
-use opaque_ke::{CredentialFinalization, ServerLoginParameters};
-use serde::Deserialize;
 use crate::accounting::account::DefaultCipherSuite;
+use crate::accounting::jwt::create_jwt;
 use crate::AppState;
+use axum::http::StatusCode;
+use axum::{Extension, Json};
+use opaque_ke::{CredentialFinalization, ServerLoginParameters};
+use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 #[derive(Deserialize)]
 pub struct LoginFinishRequest {
@@ -12,18 +13,50 @@ pub struct LoginFinishRequest {
     pub ke3_bytes: Vec<u8>,
 }
 
+#[derive(Serialize)]
+pub struct LoginFinishResponse {
+    pub jwt: String,
+    pub response: String,
+}
+
 pub async fn login_finish(
     Extension(state): Extension<Arc<AppState>>,
     Json(payload): Json<LoginFinishRequest>,
-) ->  anyhow::Result<Json<String>, (StatusCode, String)>{
-    let login_state = state.ongoing_logins.lock().unwrap().remove(&payload.login_id)
-        .ok_or((StatusCode::UNAUTHORIZED, "Session expired or invalid transaction ID".to_string()))?;
-    let credential_finalization = CredentialFinalization::<DefaultCipherSuite>::deserialize(&payload.ke3_bytes)
-        .map_err(|e| (StatusCode::BAD_REQUEST, format!("Invalid KE3 packet signature structure: {}", e)))?;
-    let server_login_finish_result = login_state.finish(
-        credential_finalization,
-        ServerLoginParameters::default()
-    ).map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+) -> Result<Json<LoginFinishResponse>, (StatusCode, String)> {
+    let (login_state, user_id, role) = state
+        .ongoing_logins
+        .lock()
+        .unwrap()
+        .remove(&payload.login_id)
+        .ok_or((
+            StatusCode::UNAUTHORIZED,
+            "session expired or invalid transaction id".to_string(),
+        ))?;
+
+    let credential_finalization =
+        CredentialFinalization::<DefaultCipherSuite>::deserialize(&payload.ke3_bytes).map_err(
+
+            |e| {
+                (
+                    StatusCode::BAD_REQUEST,
+                    format!("invalid KE3 packet signature structure: {}", e),
+                )
+            },
+        )?;
+
+    let server_login_finish_result = login_state
+        .finish(credential_finalization, ServerLoginParameters::default())
+        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+
     let _session_key = server_login_finish_result.session_key;
-    Ok(Json("Login successful".to_string()))
+
+    let jwt = create_jwt(user_id, role)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let response = LoginFinishResponse {
+        jwt,
+        response: "login successful".to_string(),
+    };
+
+    Ok(Json(response))
 }

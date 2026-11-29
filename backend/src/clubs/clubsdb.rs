@@ -1,14 +1,13 @@
-use crate::accounting::account::{Account, AccountCreation};
+use crate::clubs::club::{Club, ClubCreation};
 use heed::byteorder::BigEndian;
 use heed::types::U64;
-use heed::{CommitOrAbort, Database, Env, EnvOpenOptions, PutFlags};
+use heed::{CommitOrAbort, Database, Env, EnvOpenOptions};
 use std::fs;
 use std::path::PathBuf;
-use crate::clubs::club::{Club, ClubCreation};
 
 pub struct ClubsDB {
     pub(crate) env: Env,
-    pub(crate) db: Database<'static, U64<BigEndian>, Club>
+    pub(crate) db: Database<'static, U64<BigEndian>, Club>,
 }
 
 fn get_db_dir() -> PathBuf {
@@ -29,26 +28,26 @@ impl ClubsDB {
         };
 
         let wtxn = env.write_txn()?;
-        let db = env.create_databases_and_commit(wtxn, |wdo, wtxn| {
-            wdo
-                .database_options()
-                .types::<U64<BigEndian>, Club>()
-                .name("accounts")
-                .create(wtxn)
-                .map(CommitOrAbort::<_, ()>::Commit)
-        })?
+        let db = env
+            .create_databases_and_commit(wtxn, |wdo, wtxn| {
+                wdo.database_options()
+                    .types::<U64<BigEndian>, Club>()
+                    .name("clubs")
+                    .create(wtxn)
+                    .map(CommitOrAbort::<_, ()>::Commit)
+            })?
             .unwrap_commit();
 
         Ok(Self { env, db })
     }
 
-    pub fn create_account(&self, club: ClubCreation) -> heed::Result<u64> {
+    pub fn create_club(&self, club_creation: ClubCreation) -> heed::Result<u64> {
         let mut wtxn = self.env.write_txn()?;
 
         let id = self.db.last(&wtxn)?.map_or(0, |(last_id, _)| last_id + 1);
 
-        let account = club.into_club_appllication(id);
-        self.db.put(&mut wtxn, &id, &account)?;
+        let club = club_creation.into_club(id);
+        self.db.put(&mut wtxn, &id, &club)?;
 
         wtxn.commit()?;
         Ok(id)
