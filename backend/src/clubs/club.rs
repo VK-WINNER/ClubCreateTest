@@ -29,7 +29,7 @@ impl ClubCreation {
             .unwrap_or_default()
             .as_secs();
 
-        let member_ids = self.owner_id.clone();
+        let member_ids = HashSet::new();
 
         Club {
             id,
@@ -47,7 +47,9 @@ impl ClubCreation {
 impl BytesEncode<'_> for Club {
     type EItem = Self;
 
-    fn bytes_encode(item: &Self::EItem) -> Result<Cow<'_, [u8]>, Box<dyn std::error::Error + Send + Sync>> {
+    fn bytes_encode(
+        item: &Self::EItem,
+    ) -> Result<Cow<'_, [u8]>, Box<dyn std::error::Error + Send + Sync>> {
         let config = bincode::config::standard();
         let bytes = bincode::serde::encode_to_vec(item, config)?;
         Ok(Cow::Owned(bytes))
@@ -57,7 +59,9 @@ impl BytesEncode<'_> for Club {
 impl<'a> BytesDecode<'a> for Club {
     type DItem = Self;
 
-    fn bytes_decode(bytes: &'a [u8]) -> Result<Self::DItem, Box<dyn std::error::Error + Send + Sync>> {
+    fn bytes_decode(
+        bytes: &'a [u8],
+    ) -> Result<Self::DItem, Box<dyn std::error::Error + Send + Sync>> {
         let config = bincode::config::standard();
         let (club, _) = bincode::serde::decode_from_slice(bytes, config)?;
         Ok(club)

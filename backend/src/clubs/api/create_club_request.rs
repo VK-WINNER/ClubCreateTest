@@ -1,14 +1,14 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use axum::Json;
 use axum::extract::Extension;
 use axum::http::StatusCode;
-use axum::Json;
 use serde::{Deserialize, Serialize};
 
+use crate::AppState;
 use crate::accounting::handler::AuthUser;
 use crate::clubs::club::ClubCreation;
-use crate::AppState;
 
 #[derive(Deserialize)]
 pub struct CreateClubRequest {
@@ -54,16 +54,19 @@ pub async fn create_club(
             )
         })?;
 
-    state.clubid_db.insert_club_id(&name, club_id).map_err(|e| {
-        if matches!(e, heed::Error::Mdb(heed::MdbError::KeyExist)) {
-            (StatusCode::CONFLICT, "Club name already taken".to_string())
-        } else {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to index club name: {}", e),
-            )
-        }
-    })?;
+    state
+        .clubid_db
+        .insert_club_id(&name, club_id)
+        .map_err(|e| {
+            if matches!(e, heed::Error::Mdb(heed::MdbError::KeyExist)) {
+                (StatusCode::CONFLICT, "Club name already taken".to_string())
+            } else {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    format!("Failed to index club name: {}", e),
+                )
+            }
+        })?;
 
     match state.accounts_db.add_owned_club(user.user_id, club_id) {
         Ok(true) => {}
