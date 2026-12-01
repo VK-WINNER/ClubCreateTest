@@ -140,7 +140,6 @@
         const list = id("joinedClubsList");
         if (!list) return;
 
-        // Apply grid styling directly via JS to enforce side-by-side layout that wraps vertically
         list.style.display = "grid";
         list.style.gridTemplateColumns = "repeat(auto-fill, minmax(300px, 1fr))";
         list.style.gap = "15px";

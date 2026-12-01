@@ -1,7 +1,7 @@
 (function () {
     "use strict";
 
-    const API_BASE = "https://kanjclubs.advaitnair.dev";
+    const API_BASE = "https://kanjclubsapi.advaitnair.dev";
     const TOKEN_KEY = "clubs_jwt";
     const OPAQUE_URL = "https://cdn.jsdelivr.net/npm/@serenity-kit/opaque@1.1.0/+esm";
 

@@ -1,7 +1,6 @@
 (function () {
     "use strict";
 
-    // Array to keep track of applications the admin has visually cleared (local view only).
     let hiddenAppIds = JSON.parse(localStorage.getItem('adminHiddenApps')) || [];
 
     function id(name) {

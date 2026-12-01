@@ -29,7 +29,6 @@
         return role === "owner" || role === "admin";
     }
 
-    // error handler
     function showErrorOnScreen(msg) {
         const loader = document.getElementById("loadingState");
         if (loader) {
@@ -97,7 +96,6 @@
 
     async function fetchClubData() {
         try {
-            // get club info, details and own role
             const clubs = await window.clubsApi.myClubs();
             const mine = clubs.find(function (c) { return String(c.club_id) === String(clubId); });
 
@@ -252,7 +250,6 @@
     }
 
     function setupEventListeners() {
-        // Edit details
         const editForm = document.getElementById("editDetailsForm");
         if(editForm) {
             editForm.addEventListener("submit", async function(e) {
@@ -267,7 +264,6 @@
                         times: splitList(meetingTime),
                         location: location
                     });
-                    // Close modal after saving
                     $('#leaderSettingsModal').modal('hide');
                     await refreshData();
                 } catch (err) {
@@ -298,7 +294,6 @@
             });
         }
 
-        // club leave with prot from leader leaving
         const leaveBtn = document.getElementById("leaveClubBtn");
         if(leaveBtn) {
             leaveBtn.addEventListener("click", async function() {

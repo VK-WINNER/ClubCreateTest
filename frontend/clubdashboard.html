@@ -46,7 +46,6 @@
     </section>
 
     <section id="dashboardContent" hidden>
-        <!-- Hero Section -->
         <section class="hero dashboard-hero">
             <div class="hero-nav-row">
                 <a href="explore.html" class="btn btn-ghost btn-sm back-btn"><i class="fa fa-arrow-left"></i> Back to Explore</a>
@@ -65,11 +64,9 @@
                     <span class="pill" id="userRoleBadge"></span>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <!-- Club Chat Button -->
                     <a id="clubChatBtn" class="btn btn-ghost btn-sm" href="#">
                         <i class="fa fa-comments"></i> Club Chat
                     </a>
-                    <!-- Settings Button (Hidden by default, JS unhides it via ID) -->
                     <button id="leaderControls" class="btn btn-main btn-sm" type="button" data-toggle="modal" data-target="#leaderSettingsModal" hidden>
                         <i class="fa fa-cogs"></i> Manage Club
                     </button>
@@ -95,7 +92,6 @@
         </section>
     </section>
 
-    <!-- gui Popup -->
     <div class="modal fade" id="leaderSettingsModal" tabindex="-1" role="dialog" aria-labelledby="leaderSettingsModalLabel">
         <div class="modal-dialog" role="document">
             <div class="modal-content dark-modal">
@@ -106,7 +102,6 @@
                 <div class="modal-body">
                     <div class="stack">
 
-                        <!-- Edit Details Card -->
                         <div class="card leader-card-primary">
                             <h3 class="card-title leader-card-title"><i class="fa fa-edit"></i> Edit Details</h3>
                             <form id="editDetailsForm">
@@ -147,11 +142,9 @@
     </div>
 </main>
 
-<!--Supabase-->
 <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
     <script src="api.js"></script>
 <script src="clubdashboard.js?v=19"></script>
-<!--PWA-->
 <script>
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker
@@ -160,7 +153,6 @@
             .catch(() => {});
     }
 </script>
-<!--bubblesss-->
 <script src="reactive.js"></script>
 </body>
 </html>

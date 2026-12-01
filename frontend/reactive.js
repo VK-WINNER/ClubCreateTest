@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
     const buttons = 'button, a[href]';
-    // Exclude specific buttons from ripple effect
     const noRippleButtons = '#clearApplicationsButton';
     let activeTarget = null;
 
@@ -12,10 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     document.addEventListener('pointermove', (e) => {
-        // only mouse hover
         if (e.pointerType !== 'mouse') return;
 
-        // ripple only on button (skip if not over a button or if excluded)
         const target = e.target.closest(buttons);
         if (!target || target.matches(noRippleButtons)) {
             if (activeTarget) clearTarget(activeTarget);
@@ -26,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (activeTarget && activeTarget !== target) clearTarget(activeTarget);
         activeTarget = target;
 
-        // positioning ripple
         target.style.position = 'relative';
         const rect = target.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -49,10 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
 .0
     document.addEventListener('click', (e) => {
         const target = e.target.closest(buttons);
-        // Skip if not a button or if excluded
         if (!target || target.matches(noRippleButtons)) return;
 
-        // Create ripple at click position
         const rect = target.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
@@ -60,12 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!target.querySelector('.ripple')) {
             const ripple = document.createElement('div');
             ripple.className = 'ripple';
-            target.style.position = 'relative'; // ensure positioning context
+            target.style.position = 'relative';
             target.appendChild(ripple);
         }
 
         const wave = target.querySelector('.ripple');
-        // Position ripple centered on mouse
         wave.style.left = `${x}px`;
         wave.style.top = `${y}px`;
         wave.style.right = 'auto';

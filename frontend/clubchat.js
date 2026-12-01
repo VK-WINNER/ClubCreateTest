@@ -79,14 +79,12 @@
             }
             currentUser = { id: Number(user.userId), username: user.username || "" };
 
-            // Update dashboard links
             const dashboardUrl = `exploreclubdashboard.html?id=${clubId}`;
             const backBtn = id("backToDashboardBtn");
             const backLink = id("backToDashboardLink");
             if (backBtn) backBtn.parentElement.querySelector("a").href = dashboardUrl;
             if (backLink) backLink.href = dashboardUrl;
 
-            // Fetch Club Info + verify membership
             const clubs = await window.clubsApi.myClubs();
             const club = clubs.find(function (c) { return String(c.club_id) === String(clubId); });
 
@@ -259,7 +257,6 @@
             return;
         }
         socket.emit("message", body);
-        // the server does not echo a message back to its sender, so show it locally
         messagesData.push({
             club_id: Number(clubId),
             message: body,
