@@ -11,6 +11,12 @@ use crate::accounting::signup::api::start::signup_start;
 use crate::clubs::api::approve_club::approve_club;
 use crate::clubs::api::clubs_to_approve::clubs_to_approve;
 use crate::clubs::api::deny_club::deny_club;
+use crate::clubs::api::join_club::join_club;
+use crate::clubs::api::leave_club::leave_club;
+use crate::clubs::api::my_clubs::my_clubs;
+use crate::clubs::api::promote_admin::promote_admin as promote_club_admin;
+use crate::clubs::api::remove_member::remove_member;
+use crate::clubs::api::set_club_details::set_club_details;
 use crate::clubs::api::public_clubs::public_clubs;
 use crate::clubs::api::create_club_request::create_club;
 use crate::clubs::clubiddb::ClubIdDB;
@@ -132,6 +138,12 @@ async fn main() {
         .route("/api/clubs/approve", post(approve_club))
         .route("/api/clubs/deny", post(deny_club))
         .route("/api/clubs/public", get(public_clubs))
+        .route("/api/clubs/join", post(join_club))
+        .route("/api/clubs/leave", post(leave_club))
+        .route("/api/clubs/mine", get(my_clubs))
+        .route("/api/clubs/members/remove", post(remove_member))
+        .route("/api/clubs/members/promote", post(promote_club_admin))
+        .route("/api/clubs/details", post(set_club_details))
         .layer(GovernorLayer::new(governor))
         .layer(Extension(state))
         .layer(socket_layer);

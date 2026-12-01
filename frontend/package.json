@@ -1,0 +1,27 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "no",
+  "keywords": [
+    "no"
+  ],
+  "homepage": "https://github.com/VK-WINNER/ClubCreateTest#readme",
+  "bugs": {
+    "url": "https://github.com/VK-WINNER/ClubCreateTest/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VK-WINNER/ClubCreateTest.git"
+  },
+  "license": "AGPL-3.0",
+  "author": "me",
+  "type": "no",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite --port 1298",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
