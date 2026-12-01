@@ -1,10 +1,7 @@
 (function () {
     "use strict";
 
-    const tableName = "club_applications";
-    let supabase = null;
-    let currentUser = null;
-
+            
     function id(name) { return document.getElementById(name); }
 
     function escapeHtml(value) {
@@ -17,7 +14,7 @@
     }
 
     function formatDate(value) {
-        const date = new Date(value);
+        const date = new Date(typeof value === "number" ? value * 1000 : value);
         if (isNaN(date.getTime())) return "Unknown date";
         return date.toLocaleString([], { year: "numeric", month: "short", day: "numeric" });
     }
@@ -34,22 +31,12 @@
 
     async function init() {
         try {
-            // Ensure safe connection to Supabase
-            supabase = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-            if (!supabase) throw new Error("Database connection failed. Please check supabase-config.js");
-
-            const { data: { user }, error: authErr } = await supabase.auth.getUser();
-            if (authErr || !user) {
+            if (!window.clubsApi.currentUser()) {
                 window.location.href = "userlogin.html";
                 return;
             }
-            currentUser = user;
 
-            // Load everything
-            await Promise.all([
-                loadApplications(),
-                loadJoinedClubs()
-            ]);
+            await loadClubs();
 
             const clearBtn = id("clearApplicationsButton");
             if (clearBtn) {
@@ -59,52 +46,35 @@
             console.error("Initialization Error:", err);
             const appList = id("applicationsList");
             const clubList = id("joinedClubsList");
-            if (appList) appList.innerHTML = `<div class='card empty' style='color: #ff4d4d;'>Error: ${err.message}</div>`;
-            if (clubList) clubList.innerHTML = `<div class='card empty' style='color: #ff4d4d;'>Error: ${err.message}</div>`;
+            if (appList) appList.innerHTML = `<div class='card empty' style='color: #ff4d4d;'>Error: ${escapeHtml(err.message)}</div>`;
+            if (clubList) clubList.innerHTML = `<div class='card empty' style='color: #ff4d4d;'>Error: ${escapeHtml(err.message)}</div>`;
         }
     }
 
-    async function loadApplications() {
+    async function loadClubs() {
         const list = id("applicationsList");
         const count = id("applicationCount");
-        if (!list) return;
+        const clubList = id("joinedClubsList");
 
+        let clubs = [];
         try {
-            const { data, error } = await supabase
-                .from(tableName)
-                .select("*")
-                .eq("applicant_id", currentUser.id)
-                .order("created_at", { ascending: false });
-
-            if (error) throw error;
-            const applications = data || [];
-
-            if (count) count.textContent = String(applications.length);
-            renderSummary(applications);
-            renderApplications(applications);
+            clubs = await window.clubsApi.myClubs();
         } catch (err) {
-            console.error("Could not load applications:", err);
-            list.innerHTML = "<div class='card empty'>Could not load applications.</div>";
+            console.error("Could not load clubs:", err);
+            if (list) list.innerHTML = "<div class='card empty'>Could not load applications.</div>";
+            if (clubList) clubList.innerHTML = "<div class='card empty'>Could not load joined clubs.</div>";
+            return;
         }
-    }
 
-    async function loadJoinedClubs() {
-        const list = id("joinedClubsList");
-        if (!list) return;
+        const applications = clubs
+            .filter(function (club) { return club.role === "owner"; })
+            .sort(function (a, b) { return b.created - a.created; });
+        const joined = clubs.filter(function (club) { return club.status === "approved"; });
 
-        try {
-            const { data, error } = await supabase
-                .from("club_members")
-                .select("role, joined_at, club_applications ( id, proposed_name, club_purpose )")
-                .eq("user_id", currentUser.id)
-                .order("joined_at", { ascending: false });
-
-            if (error) throw error;
-            renderJoinedClubs(data || []);
-        } catch (err) {
-            console.error("Could not load joined clubs:", err);
-            list.innerHTML = "<div class='card empty'>Could not load joined clubs.</div>";
-        }
+        if (count) count.textContent = String(applications.length);
+        renderSummary(applications);
+        renderApplications(applications);
+        renderJoinedClubs(joined);
     }
 
     async function clearApplications() {
@@ -113,13 +83,12 @@
             const list = id("applicationsList");
             if (list) list.innerHTML = "<div class='card empty'><i class='fa fa-spinner fa-spin'></i> Deleting...</div>";
 
-            const { error } = await supabase.from(tableName).delete().eq("applicant_id", currentUser.id);
-            if (error) throw error;
-
-            await loadApplications();
+            await window.clubsApi.clearMyApplications();
+            await loadClubs();
         } catch (err) {
             console.error("Could not delete applications:", err);
             alert("Failed to delete: " + err.message);
+            await loadClubs();
         }
     }
 
@@ -133,11 +102,11 @@
         const latest = applications[0];
         summary.innerHTML = [
             "<h3>Latest Application</h3>",
-            "<p class='hint'>" + escapeHtml(latest.proposed_name) + "</p>",
+            "<p class='hint'>" + escapeHtml(latest.name) + "</p>",
             "<div class='info'>",
             "<div class='info-row'><span class='info-key'>Status</span><span class='info-val'>" + escapeHtml(formatStatus(latest.status)) + "</span></div>",
-            "<div class='info-row'><span class='info-key'>Purpose</span><span class='info-val'>" + escapeHtml(latest.club_purpose) + "</span></div>",
-            "<div class='info-row'><span class='info-key'>Submitted</span><span class='info-val'>" + escapeHtml(formatDate(latest.created_at)) + "</span></div>",
+            "<div class='info-row'><span class='info-key'>About</span><span class='info-val'>" + escapeHtml(latest.about) + "</span></div>",
+            "<div class='info-row'><span class='info-key'>Submitted</span><span class='info-val'>" + escapeHtml(formatDate(latest.created)) + "</span></div>",
             "</div>"
         ].join("");
     }
@@ -154,14 +123,13 @@
                 "<article class='card'>",
                 "<div class='card-head'>",
                 "<div>",
-                "<h3 class='card-title'>" + escapeHtml(application.proposed_name) + "</h3>",
-                "<div class='card-time'>" + escapeHtml(formatDate(application.created_at)) + "</div>",
+                "<h3 class='card-title'>" + escapeHtml(application.name) + "</h3>",
+                "<div class='card-time'>" + escapeHtml(formatDate(application.created)) + "</div>",
                 "</div>",
                 "<span class='" + statusClass(application.status) + "'>" + escapeHtml(formatStatus(application.status)) + "</span>",
                 "</div>",
                 "<div class='info'>",
-                "<div class='info-row'><span class='info-key'>Purpose</span><span class='info-val'>" + escapeHtml(application.club_purpose) + "</span></div>",
-                "<div class='info-row'><span class='info-key'>Idea</span><span class='info-val'>" + escapeHtml(application.proposed_description) + "</span></div>",
+                "<div class='info-row'><span class='info-key'>About</span><span class='info-val'>" + escapeHtml(application.about) + "</span></div>",
                 "</div>",
                 "</article>"
             ].join("");
@@ -183,18 +151,17 @@
         }
 
         list.innerHTML = memberships.map(function (membership) {
-            const club = membership.club_applications;
-            if (!club) return "";
-
-            const roleDisplay = membership.role === 'leader' ? 'Club Leader' : 'Member';
-            const roleClass = membership.role === 'leader' ? 'tag--approved' : 'tag--pending';
-            const dashboardUrl = "clubdashboard.html?id=" + encodeURIComponent(club.id);
+            const club = membership;
+            const isLeader = membership.role === 'owner' || membership.role === 'admin';
+            const roleDisplay = isLeader ? 'Club Leader' : 'Member';
+            const roleClass = isLeader ? 'tag--approved' : 'tag--pending';
+            const dashboardUrl = "clubdashboard.html?id=" + encodeURIComponent(club.club_id);
 
             return [
                 "<a href='" + dashboardUrl + "' style='text-decoration: none; color: inherit; display: block; height: 100%;'>",
                 "<article class='card' style='padding: 15px; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; height: 100%; display: flex; flex-direction: column; justify-content: center;'>",
                 "<div style='display: flex; justify-content: space-between; align-items: center; gap: 10px;'>",
-                "<h3 class='card-title' style='margin: 0; font-size: 1.25rem; word-break: break-word;'>" + escapeHtml(club.proposed_name) + "</h3>",
+                "<h3 class='card-title' style='margin: 0; font-size: 1.25rem; word-break: break-word;'>" + escapeHtml(club.name) + "</h3>",
                 "<span class='tag " + roleClass + "' style='white-space: nowrap;'>" + escapeHtml(roleDisplay) + "</span>",
                 "</div>",
                 "</article>",

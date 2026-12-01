@@ -11,19 +11,6 @@
         }
     }
 
-    function saveProfile(user) {
-        const userName = user.user_metadata ? user.user_metadata.username : "";
-        if (!userName) return Promise.resolve();
-        return supabaseClient
-            .from("profiles")
-            .insert({ id: user.id, username: userName })
-            .then(function (result) {
-                if (result.error && result.error.code !== "23505") {
-                    console.warn("Profile not saved:", result.error.message);
-                }
-            });
-    }
-
     function goToDashboard(text) {
         showMessage(text, false);
         setTimeout(function () {
@@ -32,17 +19,13 @@
     }
 
     document.getElementById("loginButton").addEventListener("click", function () {
-        const email = document.getElementById("email").value.trim();
+        const identifier = document.getElementById("email").value.trim() || document.getElementById("username").value.trim();
         const password = document.getElementById("password").value;
-        if (!email || !password) return showMessage("Enter email and password", true);
+        if (!identifier || !password) return showMessage("Enter email or username, and password", true);
         showMessage("Signing in...", false);
-        supabaseClient.auth
-            .signInWithPassword({ email: email, password: password })
-            .then(function (result) {
-                if (result.error) throw result.error;
-                return saveProfile(result.data.user).then(function () {
-                    goToDashboard("Login successful");
-                });
+        window.clubsApi.login(identifier, password)
+            .then(function () {
+                goToDashboard("Login successful");
             })
             .catch(function (error) {
                 showMessage(error.message, true);
@@ -57,42 +40,21 @@
         if (!email || !password || !userName) {
             return showMessage("Enter username, email, and password", true);
         }
+        if (email.indexOf("@") === -1) {
+            return showMessage("Enter a valid email address", true);
+        }
 
-        showMessage("Checking username...", false);
-
-        supabaseClient
-            .from("profiles")
-            .select("username")
-            .eq("username", userName)
-            .maybeSingle()
-            .then(function (checkResult) {
-                if (checkResult.error) throw checkResult.error;
-
-                if (checkResult.data) {
-                    showMessage("Sorry! That username is taken! Try a new one...(hint:Think of Something unique for a change :D)", true);
-                    return;
-                }
-
-                showMessage("Creating account...", false);
-                supabaseClient.auth
-                    .signUp({
-                        email: email,
-                        password: password,
-                        options: { data: { username: userName } }
-                    })
-                    .then(function (signUpResult) {
-                        if (signUpResult.error) throw signUpResult.error;
-                        return saveProfile(signUpResult.data.user);
-                    })
-                    .then(function () {
-                        goToDashboard("Account created!");
-                    })
-                    .catch(function (error) {
-                        showMessage(error.message, true);
-                    });
+        showMessage("Creating account...", false);
+        window.clubsApi.signup({ username: userName, email: email, password: password, displayName: userName })
+            .then(function () {
+                goToDashboard("Account created!");
             })
             .catch(function (error) {
-                showMessage(error.message, true);
+                if (error.status === 409) {
+                    showMessage("Sorry! That username or email is taken! Try a new one...(hint:Think of Something unique for a change :D)", true);
+                } else {
+                    showMessage(error.message, true);
+                }
             });
     });
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "kids-club-cache-v10";
+const CACHE_NAME = "kids-club-cache-v11";
 
 const files = [
     "./",
@@ -7,6 +7,7 @@ const files = [
     "./dashboard.html",
     "./clubchat.html",
     "./clubchat.js",
+    "./api.js",
     "./admin.html",
     "./login.html",
     "./userlogin.html",
@@ -19,7 +20,6 @@ const files = [
     "./icon-180.png",
     "./icon-192.png",
     "./icon-512.png",
-    "./supabase-config.js",
     "./application.js",
     "./dashboard.js",
     "./admin.js",

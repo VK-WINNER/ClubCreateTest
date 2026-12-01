@@ -21,8 +21,7 @@
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css?v=9">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-config.js"></script>
+    <script src="api.js"></script>
     <script defer src="login.js"></script>
 </head>
 <body class="page">
@@ -50,13 +49,13 @@
                 <h3 style="margin-top: 0; margin-bottom: 40px; font-size: 2rem !important;">Admin Login</h3>
 
                 <div class="form-group" style="margin-bottom: 35px !important; width: 100% !important;">
-                    <label for="email" style="display: block !important; margin-bottom: 14px; font-weight: 500; font-size: 1.15rem !important;">Email</label>
+                    <label for="email" style="display: block !important; margin-bottom: 14px; font-weight: 500; font-size: 1.15rem !important;">Email or Username</label>
                     <input
                             id="email"
-                            type="email"
+                            type="text"
                             class="form-control"
-                            placeholder="Enter email"
-                            autocomplete="email"
+                            placeholder="Enter email or username"
+                            autocomplete="username"
                             style="width: 100% !important; min-width: 100% !important; padding: 18px !important; box-sizing: border-box !important; font-size: 1.15rem !important; height: auto !important; background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important;">
                 </div>
 

@@ -21,7 +21,7 @@
         return;
     }
 
-    let supabase = null;
+    let socket = null;
     let currentUser = null;
     let membersData = [];
     let messagesData = [];
@@ -58,7 +58,7 @@
     }
 
     function formatTime(value) {
-        const date = new Date(value);
+        const date = new Date(typeof value === "number" ? value * 1000 : value);
         if (isNaN(date.getTime())) return "";
         return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }
@@ -72,15 +72,12 @@
 
     async function init() {
         try {
-            supabase = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
-            if (!supabase) throw new Error("Database connection failed. Please refresh the page.");
-
-            const { data: { user }, error: authErr } = await supabase.auth.getUser();
-            if (authErr || !user) {
+            const user = window.clubsApi.currentUser();
+            if (!user) {
                 window.location.href = "userlogin.html";
                 return;
             }
-            currentUser = user;
+            currentUser = { id: Number(user.userId), username: user.username || "" };
 
             // Update dashboard links
             const dashboardUrl = `exploreclubdashboard.html?id=${clubId}`;
@@ -89,49 +86,26 @@
             if (backBtn) backBtn.parentElement.querySelector("a").href = dashboardUrl;
             if (backLink) backLink.href = dashboardUrl;
 
-            // Fetch Club Info
-            const { data: club, error: clubErr } = await supabase
-                .from("club_applications")
-                .select("proposed_name, proposed_description, club_details(category)")
-                .eq("id", clubId)
-                .single();
+            // Fetch Club Info + verify membership
+            const clubs = await window.clubsApi.myClubs();
+            const club = clubs.find(function (c) { return String(c.club_id) === String(clubId); });
 
-            if (clubErr) throw new Error(clubErr.message);
-
-            document.title = (club.proposed_name || "Club") + " Chat | ClubCreate";
-            id("chatClubName").textContent = club.proposed_name || "Club Chat";
-            id("chatClubDescription").textContent = club.proposed_description || "Welcome to the club discussion space.";
-            const details = club.club_details?.[0] || {};
-            id("clubCategoryTag").textContent = details.category || "Club Chat";
-
-            // Verify Membership
-            const { data: memberCheck } = await supabase
-                .from("club_members")
-                .select("role")
-                .eq("club_id", clubId)
-                .eq("user_id", user.id)
-                .single();
-
-            const { data: profileCheck } = await supabase
-                .from("profiles")
-                .select("role")
-                .eq("id", user.id)
-                .single();
-
-            const isDev = profileCheck && ["admin", "founder", "developer"].includes(profileCheck.role?.toLowerCase());
-
-            if (!memberCheck && !isDev) {
+            if (!club || club.status !== "approved") {
                 alert("You must be a member of this club to join the chat.");
                 window.location.href = dashboardUrl;
                 return;
             }
 
+            document.title = (club.name || "Club") + " Chat | ClubCreate";
+            id("chatClubName").textContent = club.name || "Club Chat";
+            id("chatClubDescription").textContent = club.about || "Welcome to the club discussion space.";
+            id("clubCategoryTag").textContent = (club.categories && club.categories[0]) || "Club Chat";
+
             await fetchMembers();
-            await fetchMessages();
-            setupRealtime();
             bindEvents();
             resizeComposer();
             updateSendState();
+            connectChat();
 
         } catch (err) {
             console.error(err);
@@ -140,59 +114,38 @@
     }
 
     async function fetchMembers() {
-        const { data, error } = await supabase
-            .from("club_members")
-            .select("user_id, role, profiles(username)")
-            .eq("club_id", clubId);
-
-        if (!error && data) {
-            membersData = data;
+        try {
+            membersData = await window.clubsApi.clubMembers(Number(clubId));
             renderMembers();
             id("chatOnlineCount").textContent = String(membersData.length);
-        }
-    }
-
-    async function fetchMessages() {
-        const { data, error } = await supabase
-            .from("club_messages")
-            .select("id, club_id, author_id, body, created_at, profiles(username)")
-            .eq("club_id", clubId)
-            .order("created_at", { ascending: true });
-
-        if (error) {
+        } catch (error) {
             console.error(error);
-            showStatus("Failed to load messages.", "error");
-            return;
         }
-
-        messagesData = data || [];
-        renderMessages();
     }
 
-    function setupRealtime() {
-        supabase
-            .channel(`public:club_messages:club_id=eq.${clubId}`)
-            .on('postgres_changes', {
-                event: 'INSERT',
-                schema: 'public',
-                table: 'club_messages',
-                filter: `club_id=eq.${clubId}`
-            }, async (payload) => {
-                const { data: profile } = await supabase
-                    .from("profiles")
-                    .select("username")
-                    .eq("id", payload.new.author_id)
-                    .single();
+    function connectChat() {
+        socket = window.clubsApi.openClubSocket(clubId);
 
-                const newMsg = {
-                    ...payload.new,
-                    profiles: profile || { username: 'Unknown' }
-                };
+        socket.on("history", function (records) {
+            messagesData = Array.isArray(records) ? records.slice().sort(function (a, b) { return (a.sent || 0) - (b.sent || 0); }) : [];
+            renderMessages();
+        });
 
-                messagesData.push(newMsg);
-                renderMessages();
-            })
-            .subscribe();
+        socket.on("message", function (record) {
+            if (!record) return;
+            messagesData.push(record);
+            renderMessages();
+        });
+
+        socket.on("removed", function () {
+            alert("You are no longer a member of this club.");
+            window.location.href = "explore.html";
+        });
+
+        socket.on("connect_error", function (error) {
+            console.error(error);
+            showStatus("Failed to load messages: " + (error && error.message ? error.message : "connection error"), "error");
+        });
     }
 
     function renderMessages() {
@@ -207,9 +160,9 @@
         }
 
         thread.innerHTML = messagesData.map(msg => {
-            const own = msg.author_id === currentUser.id;
-            const authorName = msg.profiles?.username || "Unknown Member";
-            const timeStr = formatTime(msg.created_at);
+            const own = msg.user_id === currentUser.id;
+            const authorName = msg.username || "Unknown Member";
+            const timeStr = formatTime(msg.sent);
 
             return [
                 "<article class='message" + (own ? " is-own" : "") + "'>",
@@ -217,10 +170,10 @@
                 "<div class='message-body'>",
                 "<div class='message-meta'>",
                 "<strong>" + escapeHtml(authorName) + "</strong>",
-                "<time datetime='" + escapeHtml(msg.created_at) + "'>" + escapeHtml(timeStr) + "</time>",
+                "<time datetime='" + escapeHtml(msg.sent) + "'>" + escapeHtml(timeStr) + "</time>",
                 "</div>",
                 "<div class='bubble'>",
-                "<p class='bubble-text'>" + escapeHtml(msg.body) + "</p>",
+                "<p class='bubble-text'>" + escapeHtml(msg.message) + "</p>",
                 "</div>",
                 "</div>",
                 "</article>"
@@ -236,7 +189,7 @@
 
         const filter = memberFilterText.trim().toLowerCase();
         const filtered = membersData.filter(m => {
-            const name = m.profiles?.username || "";
+            const name = m.username || "";
             const role = m.role || "";
             if (!filter) return true;
             return (name + " " + role).toLowerCase().indexOf(filter) !== -1;
@@ -250,8 +203,8 @@
         }
 
         list.innerHTML = filtered.map(m => {
-            const name = m.profiles?.username || "Unknown";
-            const roleLabel = m.role === "leader" ? "Club Leader" : "Member";
+            const name = m.username || "Unknown";
+            const roleLabel = (m.role === "owner" || m.role === "admin") ? "Club Leader" : "Member";
             const isSelf = m.user_id === currentUser.id;
 
             return [
@@ -301,18 +254,20 @@
         resizeComposer();
         updateSendState();
 
-        const { error } = await supabase
-            .from("club_messages")
-            .insert([{
-                club_id: clubId,
-                author_id: currentUser.id,
-                body: body
-            }]);
-
-        if (error) {
-            console.error(error);
-            showStatus("Failed to send message: " + error.message, "error");
+        if (!socket || !socket.connected) {
+            showStatus("Failed to send message: not connected", "error");
+            return;
         }
+        socket.emit("message", body);
+        // the server does not echo a message back to its sender, so show it locally
+        messagesData.push({
+            club_id: Number(clubId),
+            message: body,
+            sent: Math.floor(Date.now() / 1000),
+            user_id: currentUser.id,
+            username: currentUser.username
+        });
+        renderMessages();
     }
 
     function bindEvents() {
@@ -376,9 +331,9 @@
         if (logoutBtn) {
             logoutBtn.addEventListener("click", (e) => {
                 e.preventDefault();
-                supabase.auth.signOut().then(() => {
-                    window.location.href = "userlogin.html";
-                });
+                if (socket) socket.close();
+                window.clubsApi.logout();
+                window.location.href = "userlogin.html";
             });
         }
     }

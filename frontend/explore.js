@@ -42,58 +42,31 @@
         return CATEGORY_CLASSES[slug] || "cat-general";
     }
 
-    function getSupabase() {
-        if (!window.supabaseClient) {
-            throw new Error("this means u didnt configure supabase right");
-        }
-        return window.supabaseClient;
-    }
-
-    function firstRecord(value) {
-        if (Array.isArray(value)) return value || {};
-        return value || {};
-    }
-
-    async function getCurrentUser() {
-        const client = getSupabase();
-        if (!client.auth || typeof client.auth.getUser !== "function") return null;
-
-        try {
-            const result = await client.auth.getUser();
-            if (result.error) {
-                if (result.error.name !== "AuthSessionMissingError") {
-                    console.warn("Could not read the current user:", result.error.message);
-                }
-                return null;
-            }
-            return result.data && result.data.user ? result.data.user : null;
-        } catch (error) {
-            console.warn("Could not read the current user:", error);
-            return null;
-        }
-    }
-
     async function ensureUser() {
         if (currentUser) return currentUser;
-        currentUser = await getCurrentUser();
+        const user = window.clubsApi.currentUser();
+        currentUser = user ? { id: Number(user.userId) } : null;
         return currentUser;
     }
 
     function normalizeClub(row) {
-        const details = firstRecord(row.club_details);
-        const members = Array.isArray(row.club_members) ? row.club_members : [];
+        const categories = Array.isArray(row.categories) ? row.categories : [];
+        const times = Array.isArray(row.times) ? row.times : [];
+        const members = Array.isArray(row.member_ids) ? row.member_ids : [];
+        const owners = Array.isArray(row.owner_id) ? row.owner_id : [];
         return {
             id: row.id,
-            name: row.proposed_name || "Untitled club",
-            description: row.proposed_description || "",
-            purpose: row.club_purpose || "",
-            category: details.category || "General",
-            meeting_time: details.meeting_time || "",
-            location: details.location || "",
-            status: row.status || "",
-            created_at: row.created_at || "",
+            name: row.name || "Untitled club",
+            description: row.about || "",
+            purpose: "",
+            category: categories[0] || "General",
+            meeting_time: times.join(", "),
+            location: row.location || "",
+            status: "approved",
+            created_at: row.created || "",
             members: members,
-            member_count: members.length,
+            owners: owners,
+            member_count: members.length + owners.filter(function (owner) { return members.indexOf(owner) === -1; }).length,
             is_member: false,
             is_leader: false
         };
@@ -102,48 +75,23 @@
     function decorateMembership(club, user) {
         club.is_member = false;
         club.is_leader = false;
-        club.membership = null;
         if (!user) return club;
-
-        const membership = club.members.find(function (member) {
-            return member && member.user_id === user.id;
-        }) || null;
-
-        club.membership = membership;
-        club.is_member = !!membership;
-        club.is_leader = !!(membership && String(membership.role || "").toLowerCase() === "leader");
+        club.is_leader = club.owners.indexOf(user.id) !== -1;
+        club.is_member = club.is_leader || club.members.indexOf(user.id) !== -1;
         return club;
     }
 
     async function getAcceptedClubs() {
-        const client = getSupabase();
-        const result = await client
-            .from(APPLICATIONS_TABLE)
-            .select("id, proposed_name, proposed_description, club_purpose, status, applicant_id, created_at, club_details(*), club_members(user_id, role)")
-            .or("status.ilike.accepted,status.ilike.approved")
-            .order("proposed_name", { ascending: true });
-
-        if (result.error) throw result.error;
-        return (result.data || []).map(normalizeClub);
+        const clubs = await window.clubsApi.listPublicClubs();
+        return clubs.map(normalizeClub).sort(function (a, b) { return a.name.localeCompare(b.name); });
     }
 
-    async function joinClub(clubId, user) {
-        const client = getSupabase();
-        const result = await client.from(MEMBERS_TABLE).insert({
-            club_id: clubId,
-            user_id: user.id,
-            role: "member"
-        });
-        if (result.error && result.error.code !== "23505") throw result.error;
+    async function joinClub(clubId) {
+        await window.clubsApi.joinClub(Number(clubId));
     }
 
-    async function leaveClub(clubId, user) {
-        const client = getSupabase();
-        const result = await client
-            .from(MEMBERS_TABLE)
-            .delete()
-            .match({ club_id: clubId, user_id: user.id });
-        if (result.error) throw result.error;
+    async function leaveClub(clubId) {
+        await window.clubsApi.leaveClub(Number(clubId));
     }
 
     function setMessage(text, type) {
@@ -284,7 +232,7 @@
         if (!list) return;
         list.innerHTML = 'Loading clubs...';
         try {
-            currentUser = await getCurrentUser();
+            currentUser = await ensureUser();
             const clubs = await getAcceptedClubs();
             allClubs = clubs.map(function (club) {
                 return decorateMembership(club, currentUser);
@@ -309,7 +257,7 @@
                 window.location.href = "userlogin.html";
                 return;
             }
-            await joinClub(clubId, user);
+            await joinClub(clubId);
             setMessage("You joined the club.", "success");
             await loadClubs();
         } catch (error) {
@@ -330,7 +278,7 @@
                 window.location.href = "userlogin.html";
                 return;
             }
-            await leaveClub(clubId, user);
+            await leaveClub(clubId);
             setMessage("You left the club.", "success");
             await loadClubs();
         } catch (error) {
@@ -384,11 +332,6 @@
         window.addEventListener("pageshow", function (event) {
             if (event.persisted) loadClubs();
         });
-        if (window.supabaseClient && window.supabaseClient.auth && typeof window.supabaseClient.auth.onAuthStateChange === "function") {
-            window.supabaseClient.auth.onAuthStateChange(function (event) {
-                if (event === "SIGNED_IN" || event === "SIGNED_OUT") loadClubs();
-            });
-        }
         loadClubs();
     }
     document.addEventListener("DOMContentLoaded", init);

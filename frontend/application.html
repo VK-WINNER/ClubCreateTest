@@ -23,8 +23,7 @@
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="style.css?v=17">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-config.js"></script>
+    <script src="api.js"></script>
     <script defer src="application.js?v=10"></script>
 </head>
 <body class="page">
@@ -70,7 +69,7 @@
                 <div class="form-grid">
                     <div class="form-group" style="grid-column:1/-1;">
                         <style>
-                            #proposed_name:focus, #club_purpose:focus {
+                            #proposed_name:focus, #proposed_description:focus {
                                 border-color: #ffffff !important;
                                 box-shadow: 0 0 8px rgba(255, 255, 255, 0.5) !important;
                                 outline: none !important;
@@ -86,39 +85,10 @@
                     </div>
 
                     <div class="form-group" style="grid-column:1/-1;">
-                        <label for="club_purpose">Club Purpose</label>
-                        <input
-                                id="club_purpose"
-                                class="form-control"
-                                type="text"
-                                placeholder="What is the main goal of this club?"
-                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
-                    </div>
-
-                    <div class="form-group" style="grid-column: 1 / -1;">
-                        <style>
-                            #leader:focus, #proposed_description:focus {
-                                border-color: #ffffff !important;
-                                box-shadow: 0 0 8px rgba(255, 255, 255, 0.5) !important;
-                                outline: none !important;
-                            }
-                        </style>
-                        <label for="leader">Select Club Leader</label>
-                        <select
-                                id="leader"
-                                style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;">
-                            <option value="none" style="background-color: #000000; color: #ffffff;">Select</option>
-                            <option value="You" style="background-color: #000000; color: #ffffff;">You</option>
-                            <option value="You do not have a leader" style="background-color: #000000; color: #ffffff;">You do not have a leader</option>
-                            <option value="You know of someone who can be leader" style="background-color: #000000; color: #ffffff;">You know of someone who can be leader</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" style="grid-column:1/-1;">
-                        <label for="proposed_description">Club Idea</label>
+                        <label for="proposed_description">About</label>
                         <textarea
                                 id="proposed_description"
-                                placeholder="Describe your club idea"
+                                placeholder="Tell us about your club"
                                 style="background-color: #000000 !important; color: #ffffff !important; border: 1px solid #444444 !important; font-family: inherit; width: 100%; box-sizing: border-box; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;"></textarea>
                     </div>
 

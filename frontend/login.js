@@ -7,48 +7,32 @@
         const button = document.getElementById("loginButton");
         const message = document.getElementById("message");
 
-        function checkAdminAccess(userId) {
-            supabaseClient
-                .from("profiles")
-                .select("role")
-                .eq("id", userId)
-                .maybeSingle()
-                .then(function (result) {
-                    if (result.error) throw result.error;
-
-                    if (result.data && result.data.role === "admin") {
-                        window.location.href = "admin.html";
-                    } else {
-                        message.textContent = "Access denied: Sign in with Admin.";
-                        message.style.color = "#ff4d4d";
-                        supabaseClient.auth.signOut();
-                    }
-                })
-                .catch(function (error) {
-                    console.error(error);
-                    message.textContent = "Auth error";
-                });
+        function denyAccess() {
+            message.textContent = "Access denied: Sign in with Admin.";
+            message.style.color = "#ff4d4d";
+            window.clubsApi.logout();
         }
 
-        supabaseClient.auth.getSession().then(function (result) {
-            if (result.data.session) {
-                checkAdminAccess(result.data.session.user.id);
-            }
-        });
+        if (window.clubsApi.isAdmin()) {
+            window.location.href = "admin.html";
+        }
 
         button.onclick = function () {
-            const email = emailInput.value.trim();
+            const identifier = emailInput.value.trim();
             const password = passwordInput.value;
-            if (!email || !password) {
+            if (!identifier || !password) {
                 message.textContent = "Enter Email and Password";
                 return;
             }
             message.textContent = "Signing in...";
-            supabaseClient.auth
-                .signInWithPassword({ email: email, password: password })
-                .then(function (result) {
-                    if (result.error) throw result.error;
-                    checkAdminAccess(result.data.user.id);
+            window.clubsApi
+                .login(identifier, password)
+                .then(function () {
+                    if (window.clubsApi.isAdmin()) {
+                        window.location.href = "admin.html";
+                    } else {
+                        denyAccess();
+                    }
                 })
                 .catch(function (error) {
                     console.error(error);

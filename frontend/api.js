@@ -81,6 +81,7 @@
                 token: token,
                 userId: claims.sub,
                 role: claims.role,
+                username: claims.username || "",
                 expiresAt: claims.exp
             };
         } catch (error) {
@@ -230,6 +231,67 @@
         });
     }
 
+    function post(path, body) {
+        return request(path, { method: "POST", body: body || {} });
+    }
+
+    function myClubs() {
+        return request("/api/clubs/mine").then(function (data) {
+            return (data && data.clubs) || [];
+        });
+    }
+
+    function joinClub(clubId) {
+        return post("/api/clubs/join", { club_id: clubId });
+    }
+
+    function leaveClub(clubId) {
+        return post("/api/clubs/leave", { club_id: clubId });
+    }
+
+    function clubMembers(clubId) {
+        return post("/api/clubs/members", { club_id: clubId }).then(function (data) {
+            return (data && data.members) || [];
+        });
+    }
+
+    function removeMember(clubId, userId) {
+        return post("/api/clubs/members/remove", { club_id: clubId, user_id: userId });
+    }
+
+    function promoteMember(clubId, userId) {
+        return post("/api/clubs/members/promote", { club_id: clubId, user_id: userId });
+    }
+
+    function setClubDetails(clubId, details) {
+        return post("/api/clubs/details", Object.assign({ club_id: clubId }, details));
+    }
+
+    function deleteAnnouncement(clubId, announcementId) {
+        return post("/api/clubs/announcements/delete", { club_id: clubId, announcement_id: announcementId });
+    }
+
+    function clearMyApplications() {
+        return post("/api/clubs/applications/clear");
+    }
+
+    function clearPendingClubs() {
+        return post("/api/clubs/pending/clear");
+    }
+
+    function getUsername() {
+        return request("/api/username");
+    }
+
+    function openClubSocket(clubId) {
+        if (typeof window.io !== "function") {
+            throw new Error("Chat library failed to load");
+        }
+        return window.io(API_BASE + "/clubs", {
+            auth: { token: getToken(), club_id: Number(clubId) }
+        });
+    }
+
     function logout() {
         clearToken();
     }
@@ -247,6 +309,18 @@
         createClub: createClub,
         approveClub: approveClub,
         denyClub: denyClub,
+        myClubs: myClubs,
+        joinClub: joinClub,
+        leaveClub: leaveClub,
+        clubMembers: clubMembers,
+        removeMember: removeMember,
+        promoteMember: promoteMember,
+        setClubDetails: setClubDetails,
+        deleteAnnouncement: deleteAnnouncement,
+        clearMyApplications: clearMyApplications,
+        clearPendingClubs: clearPendingClubs,
+        getUsername: getUsername,
+        openClubSocket: openClubSocket,
         logout: logout
     };
 })();

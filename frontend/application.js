@@ -1,8 +1,6 @@
 (function () {
     "use strict";
 
-    const tableName = "club_applications";
-
     function readField(id) {
         const element = document.getElementById(id);
         return element ? element.value.trim() : "";
@@ -15,63 +13,36 @@
         target.className = type ? "msg msg--" + type : "msg";
     }
 
-    function getSessionUser() {
-        return supabaseClient.auth.getSession().then(function (result) {
-            if (result.error) throw result.error;
-            return result.data.session ? result.data.session.user : null;
-        });
-    }
-
-    function buildApplication(user) {
-        return {
-            applicant_id: user.id,
-            proposed_name: readField("proposed_name"),
-            club_purpose: readField("club_purpose"),
-            proposed_description: readField("proposed_description"),
-            proposed_leader: readField("leader"), // Correctly targets the new column
-            status: "pending"
-        };
-    }
-
-    function validateApplication(application) {
-        if (!application.proposed_name) {
+    function validateApplication(name, about) {
+        if (!name) {
             setMessage("Enter a name for your club.", "error");
             return false;
         }
-
-        if (!application.club_purpose) {
-            setMessage("Enter a purpose for your club.", "error");
+        if (name.length < 3) {
+            setMessage("Club name must be at least 3 characters.", "error");
             return false;
         }
-
-        if (application.proposed_leader === "none" || !application.proposed_leader) {
-            setMessage("Please select a club leader choice.", "error");
-            return false;
-        }
-
-        if (!application.proposed_description) {
-            setMessage("Describe your club idea.", "error");
+        if (!about) {
+            setMessage("Tell us about your club.", "error");
             return false;
         }
         return true;
     }
 
     function submitApplication(form) {
-        setMessage("Submitting application...");
-        getSessionUser()
-            .then(function (user) {
-                if (!user) {
-                    setMessage("Please log in before submitting an application!", "error");
-                    return;
-                }
-                const application = buildApplication(user);
-                if (!validateApplication(application)) return;
+        if (!window.clubsApi.currentUser()) {
+            setMessage("Please log in before submitting an application!", "error");
+            return;
+        }
+        const name = readField("proposed_name");
+        const about = readField("proposed_description");
+        if (!validateApplication(name, about)) return;
 
-                return supabaseClient.from(tableName).insert(application).then(function (result) {
-                    if (result.error) throw result.error;
-                    form.reset();
-                    setMessage("Application submitted! You will receive results within 3-5 business days.", "success");
-                });
+        setMessage("Submitting application...");
+        window.clubsApi.createClub(name, about)
+            .then(function () {
+                form.reset();
+                setMessage("Application submitted! You will receive results within 3-5 business days.", "success");
             })
             .catch(function (error) {
                 console.error("Could not submit application:", error);
