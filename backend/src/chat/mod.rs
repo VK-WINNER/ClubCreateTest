@@ -1,5 +1,6 @@
+pub mod messagesdb;
+
 use std::sync::{Arc, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use socketioxide::SocketIo;
@@ -8,7 +9,12 @@ use socketioxide::handler::ConnectHandler;
 
 use crate::AppState;
 use crate::accounting::jwt::verify_jwt;
+use crate::chat::messagesdb::{ChatKind, ChatRecordCreation};
 use crate::clubs::club::ClubRole;
+
+const HISTORY_LIMIT: usize = 100;
+const MESSAGE_LIMIT: usize = 2000;
+const TITLE_LIMIT: usize = 120;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct AuthPayload {
@@ -35,20 +41,10 @@ pub struct ClubChatUser {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ChatMessage {
+pub struct AnnouncementPayload {
+    #[serde(default)]
+    pub title: String,
     pub message: String,
-    pub sent: u64,
-    #[serde(flatten)]
-    pub user: ChatUser,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct ClubMessage {
-    pub club_id: u64,
-    pub message: String,
-    pub sent: u64,
-    #[serde(flatten)]
-    pub user: ChatUser,
 }
 
 static CHAT_IO: OnceLock<SocketIo> = OnceLock::new();
@@ -81,13 +77,6 @@ pub fn remove_from_club(club_id: u64, user_id: u64) {
         socket.leave(format!("club:{}", club_id));
         socket.leave(format!("club:{}:announcements", club_id));
     }
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 async fn authorize(
@@ -157,8 +146,19 @@ async fn authorize_club(
     Ok(())
 }
 
-async fn on_connect(s: SocketRef, Extension(user): Extension<ChatUser>) {
+async fn on_connect(
+    s: SocketRef,
+    Extension(user): Extension<ChatUser>,
+    State(state): State<Arc<AppState>>,
+) {
     s.on("message", on_message);
+
+    let history = state
+        .messages_db
+        .global_messages(HISTORY_LIMIT)
+        .unwrap_or_default();
+
+    s.emit("history", &history).ok();
     s.emit("joined", &user).ok();
 }
 
@@ -166,27 +166,50 @@ async fn on_message(
     s: SocketRef,
     Data(message): Data<String>,
     Extension(user): Extension<ChatUser>,
+    State(state): State<Arc<AppState>>,
 ) {
     let message = message.trim();
-    if message.is_empty() || message.chars().count() > 2000 {
+    if message.is_empty() || message.chars().count() > MESSAGE_LIMIT {
         return;
     }
 
-    let msg = ChatMessage {
+    let Ok(record) = state.messages_db.add_message(ChatRecordCreation {
+        club_id: None,
+        kind: ChatKind::Global,
+        title: None,
         message: message.to_string(),
-        sent: now(),
-        user,
+        user_id: user.user_id,
+        username: user.username,
+    }) else {
+        return;
     };
 
-    s.broadcast().emit("message", &msg).await.ok();
+    s.broadcast().emit("message", &record).await.ok();
 }
 
-async fn on_club_connect(s: SocketRef, Extension(user): Extension<ClubChatUser>) {
+async fn on_club_connect(
+    s: SocketRef,
+    Extension(user): Extension<ClubChatUser>,
+    State(state): State<Arc<AppState>>,
+) {
     s.join(format!("club:{}", user.club_id));
     s.join(format!("club:{}:announcements", user.club_id));
 
     s.on("message", on_club_message);
     s.on("announcement", on_club_announcement);
+
+    let history = state
+        .messages_db
+        .club_messages(user.club_id, HISTORY_LIMIT)
+        .unwrap_or_default();
+
+    let announcements = state
+        .messages_db
+        .club_announcements(user.club_id, HISTORY_LIMIT)
+        .unwrap_or_default();
+
+    s.emit("history", &history).ok();
+    s.emit("announcements", &announcements).ok();
     s.emit("joined", &user).ok();
 }
 
@@ -194,36 +217,44 @@ async fn on_club_message(
     s: SocketRef,
     Data(message): Data<String>,
     Extension(user): Extension<ClubChatUser>,
+    State(state): State<Arc<AppState>>,
 ) {
     let message = message.trim();
-    if message.is_empty() || message.chars().count() > 2000 {
+    if message.is_empty() || message.chars().count() > MESSAGE_LIMIT {
         return;
     }
 
-    let msg = ClubMessage {
-        club_id: user.club_id,
+    let Ok(record) = state.messages_db.add_message(ChatRecordCreation {
+        club_id: Some(user.club_id),
+        kind: ChatKind::Club,
+        title: None,
         message: message.to_string(),
-        sent: now(),
-        user: ChatUser {
-            user_id: user.user_id,
-            username: user.username,
-        },
+        user_id: user.user_id,
+        username: user.username,
+    }) else {
+        return;
     };
 
     s.to(format!("club:{}", user.club_id))
-        .emit("message", &msg)
+        .emit("message", &record)
         .await
         .ok();
 }
 
 async fn on_club_announcement(
     s: SocketRef,
-    Data(message): Data<String>,
+    Data(payload): Data<AnnouncementPayload>,
     Extension(user): Extension<ClubChatUser>,
     State(state): State<Arc<AppState>>,
 ) {
-    let message = message.trim();
-    if message.is_empty() || message.chars().count() > 2000 {
+    let title = payload.title.trim();
+    let message = payload.message.trim();
+
+    if title.is_empty() || title.chars().count() > TITLE_LIMIT {
+        return;
+    }
+
+    if message.is_empty() || message.chars().count() > MESSAGE_LIMIT {
         return;
     }
 
@@ -238,18 +269,19 @@ async fn on_club_announcement(
         return;
     }
 
-    let msg = ClubMessage {
-        club_id: user.club_id,
+    let Ok(record) = state.messages_db.add_message(ChatRecordCreation {
+        club_id: Some(user.club_id),
+        kind: ChatKind::Announcement,
+        title: Some(title.to_string()),
         message: message.to_string(),
-        sent: now(),
-        user: ChatUser {
-            user_id: user.user_id,
-            username: user.username,
-        },
+        user_id: user.user_id,
+        username: user.username,
+    }) else {
+        return;
     };
 
     s.to(format!("club:{}:announcements", user.club_id))
-        .emit("announcement", &msg)
+        .emit("announcement", &record)
         .await
         .ok();
 }
