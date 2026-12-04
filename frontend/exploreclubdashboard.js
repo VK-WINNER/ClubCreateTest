@@ -164,6 +164,7 @@
             category: details.category || "General",
             meeting_time: details.meeting_time || "TBD",
             location: details.location || "TBD",
+            created_at: row.created_at || "",
             members: members,
             member_count: members.length,
             announcements: announcements,
@@ -225,6 +226,37 @@
         }
     }
 
+    function renderInfo(targetName, rows) {
+        const target = id(targetName);
+        if (!target) {
+            return;
+        }
+        target.innerHTML = rows.map(function (row) {
+            return [
+                '<div class="info-row">',
+                '<span class="info-key">' + escapeHtml(row[0]) + "</span>",
+                '<span class="info-val">' + escapeHtml(row[1]) + "</span>",
+                "</div>"
+            ].join("");
+        }).join("");
+    }
+
+    function renderDetails() {
+        renderInfo("clubDetails", [
+            ["Meeting time", club.meeting_time],
+            ["Location", club.location],
+            ["Listed since", formatDate(club.created_at) || "—"]
+        ]);
+    }
+
+    function renderHighlights() {
+        renderInfo("clubHighlights", [
+            ["Category", club.category],
+            ["Members", String(club.member_count)],
+            ["Announcements", String(club.announcements.length)]
+        ]);
+    }
+
     function render() {
         if (!club) {
             return;
@@ -234,10 +266,12 @@
         setText("clubCategory", club.category);
         setText("clubDescription", club.description || "No description provided.");
         setText("clubPurpose", club.purpose || "No purpose statement provided.");
-        setText("clubMeetingTime", club.meeting_time);
-        setText("clubLocation", club.location);
+        setText("heroMeetingTime", club.meeting_time);
+        setText("heroLocation", club.location);
         setText("memberCount", String(club.member_count));
 
+        renderDetails();
+        renderHighlights();
         renderAnnouncements();
         renderMembers();
         renderMembership();
