@@ -6,6 +6,7 @@
         const passwordInput = document.getElementById("password");
         const button = document.getElementById("loginButton");
         const message = document.getElementById("message");
+        const togglePassword = document.getElementById("togglePassword");
 
         function checkAdminAccess(userId) {
             supabaseClient
@@ -60,5 +61,20 @@
         passwordInput.addEventListener("keydown", function (event) {
             if (event.key === "Enter") button.click();
         });
+
+        if (togglePassword) {
+            const toggleIcon = togglePassword.querySelector("i");
+            togglePassword.addEventListener("click", function () {
+                const isHidden = passwordInput.getAttribute("type") === "password";
+                const type = isHidden ? "text" : "password";
+                passwordInput.setAttribute("type", type);
+                if (toggleIcon) {
+                    toggleIcon.classList.toggle("fa-eye", !isHidden);
+                    toggleIcon.classList.toggle("fa-eye-slash", isHidden);
+                }
+                togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+                togglePassword.setAttribute("title", isHidden ? "Hide password" : "Show password");
+            });
+        }
     });
 })();

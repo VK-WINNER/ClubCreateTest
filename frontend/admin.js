@@ -3,65 +3,11 @@
 
     const tableName = "club_applications";
 
+    // Array to keep track of applications the admin has vissualy cleared not acctually for the real club or the members.
+    let hiddenAppIds = JSON.parse(localStorage.getItem('adminHiddenApps')) || [];
+
     function id(name) {
         return document.getElementById(name);
-    }
-
-    function loadUserApplications(userId) {
-        const list = id("userApplicationsList");
-        if (!list) return;
-
-        list.innerHTML = '<div class="loading-state">Loading your applications...</div>';
-
-        supabaseClient
-            .from(tableName)
-            .select("*")
-            .eq("applicant_id", userId)
-            .order("created_at", { ascending: false })
-            .then(function (result) {
-                if (result.error) throw result.error;
-
-                const apps = result.data || [];
-                if (apps.length === 0) {
-                    list.innerHTML = '<div class="empty-state">You haven\'t submitted any club applications yet.</div>';
-                    return;
-                }
-
-                list.innerHTML = apps.map(function (app) {
-                    let statusClass = "status-pending";
-                    if (app.status === "approved") statusClass = "status-approved";
-                    if (app.status === "rejected") statusClass = "status-rejected";
-
-                    return `
-                    <div class="user-application-card">
-                        <div class="card-header">
-                            <h3>${escape(app.proposed_name)}</h3>
-                            <span class="status-badge ${statusClass}">${escape(app.status.toUpperCase())}</span>
-                        </div>
-                        <div class="card-body">
-                            <p><b>Purpose:</b> ${escape(app.club_purpose)}</p>
-                            <p><b>Description:</b> ${escape(app.proposed_description)}</p>
-                        </div>
-                        <div class="card-actions">
-                            <button class="btn btn-small btn-accept" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Accept</button>
-                            <button class="btn btn-small btn-deny" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Deny</button>
-                        </div>
-                    </div>`;
-                }).join("");
-
-                //  accept/deny 
-                id("adminApplicationsList").querySelectorAll(".btn-accept, .btn-deny").forEach(function (btn) {
-                    btn.onclick = function () {
-                        const appId = this.getAttribute("data-app-id");
-                        const action = this.classList.contains("btn-accept") ? "approved" : "rejected";
-                        updateApplicationStatus(appId, action);
-                    };
-                });
-            })
-            .catch(function (error) {
-                console.error("Could not load user applications:", error);
-                list.innerHTML = '<div class="error-state">Error loading applications.</div>';
-            });
     }
 
     function escape(text) {
@@ -73,6 +19,18 @@
             .replace(/'/g, "'");
     }
 
+    function hideApplicationsLocally(appsToHide) {
+        const newIds = appsToHide.map(app => app.id);
+        hiddenAppIds = [...new Set([...hiddenAppIds, ...newIds])];
+
+        // Save to browser storage so they stay hidden for the ddmin
+        localStorage.setItem('adminHiddenApps', JSON.stringify(hiddenAppIds));
+
+        // Reload the ui
+        loadAdminApplications();
+        id("databaseStatus").textContent = "Cleared visually from dashboard.";
+    }
+
     function updateApplicationStatus(appId, newStatus) {
         if (!confirm(`Are you sure you want to ${newStatus === "approved" ? "approve" : "reject"} this application?`)) return;
 
@@ -82,61 +40,86 @@
             .eq("id", appId)
             .then(function (result) {
                 if (result.error) throw result.error;
-                // reload the admin 
                 loadAdminApplications();
-                //  confirm message
-                const msg = newStatus === "approved" ? "Application approved!" : "Application rejected!";
-                setMessage(msg, "message-success");
+                id("databaseStatus").textContent = newStatus === "approved" ? "Application approved!" : "Application rejected!";
             })
             .catch(function (error) {
                 console.error("Could not update application status:", error);
-                setMessage("Error updating application status: " + error.message, "message-error");
+                id("databaseStatus").textContent = "Error updating application.";
             });
     }
 
-    function setMessage(text, type) {
-        const meta = id("adminMetaMessage");
-        if (meta) {
-            meta.textContent = text;
-            meta.className = type ? "admin-meta-item " + type : "admin-meta-item";
-        } else {
-            // Create a temporary message element
-            const msgDiv = document.createElement("div");
-            msgDiv.className = type ? "admin-meta-item " + type : "admin-meta-item";
-            msgDiv.textContent = text;
-            const adminMeta = id("adminMeta");
-            if (adminMeta) {
-                adminMeta.insertBefore(msgDiv, adminMeta.firstChild);
-            }
+    function refreshAdminStats(allApps) {
+        // Filter out visually hidden apps for the stats counter
+        const visibleApps = allApps.filter(app => !hiddenAppIds.includes(app.id));
+
+        const total = visibleApps.length;
+        const pending = visibleApps.filter(function (a) { return a.status === "pending"; }).length;
+        const approved = visibleApps.filter(function (a) { return a.status === "approved"; }).length;
+
+        id("totalApplications").textContent = total;
+        id("pendingApplications").textContent = pending;
+        id("approvedApplications").textContent = approved;
+        id("visibleCount").textContent = `Showing ${total} Applications`;
+    }
+
+    function renderApplications(apps) {
+        const list = id("adminApplicationsList");
+        if (!list) return;
+        let visibleApps = apps.filter(app => !hiddenAppIds.includes(app.id));
+        const searchBox = id("applicationSearch");
+        if (searchBox && searchBox.value.trim() !== "") {
+            const query = searchBox.value.toLowerCase().trim();
+            visibleApps = visibleApps.filter(app =>
+                (app.proposed_name && app.proposed_name.toLowerCase().includes(query)) ||
+                (app.club_purpose && app.club_purpose.toLowerCase().includes(query))
+            );
         }
-    }
 
-    function refreshAdminStats() {
-        supabaseClient
-            .from(tableName)
-            .select("*")
-            .then(function (result) {
-                if (result.error) throw result.error;
-                const apps = result.data || [];
-                const total = apps.length;
-                const pending = apps.filter(function (a) { return a.status === "pending"; }).length;
-                const approved = apps.filter(function (a) { return a.status === "approved"; }).length;
-                const rejected = apps.filter(function (a) { return a.status === "rejected"; }).length;
+        if (visibleApps.length === 0) {
+            list.innerHTML = '<div class="card empty">No applications visible.</div>';
+            return;
+        }
 
-                id("totalApplications").textContent = total;
-                id("pendingApplications").textContent = pending;
-                id("approvedApplications").textContent = approved;
-                id("visibleCount").textContent = `Showing ${total} Applications`;
-            })
-            .catch(function (error) {
-                console.error("Could not refresh stats:", error);
-            });
+        list.innerHTML = visibleApps.map(function (app) {
+            let statusClass = "tag--pending";
+            if (app.status === "approved") statusClass = "tag--approved";
+            if (app.status === "rejected") statusClass = "tag--rejected";
+
+            return `
+            <div class="card">
+                <div class="card-head">
+                    <h3>${escape(app.proposed_name)}</h3>
+                    <span class="tag ${statusClass}">${escape(app.status.toUpperCase())}</span>
+                </div>
+                <div>
+                    <p><b>Purpose:</b> ${escape(app.club_purpose)}</p>
+                    <p><b>Description:</b> ${escape(app.proposed_description)}</p>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-small btn-approve" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Accept</button>
+                    <button class="btn btn-small btn-reject" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Deny</button>
+                </div>
+            </div>`;
+        }).join("");
+
+        // Bind buttons
+        list.querySelectorAll(".btn-approve, .btn-reject").forEach(function (btn) {
+            btn.onclick = function () {
+                const appId = this.getAttribute("data-app-id");
+                const action = this.classList.contains("btn-approve") ? "approved" : "rejected";
+                updateApplicationStatus(appId, action);
+            };
+        });
     }
 
     function loadAdminApplications() {
         const list = id("adminApplicationsList");
         if (!list) return;
-        list.innerHTML = "<div class='loading-state'>Loading Applications...</div>";
+
+        list.innerHTML = "<div class='card empty'><i class='fa fa-spinner fa-spin'></i> Loading Applications...</div>";
+        id("databaseStatus").textContent = "Fetching from database...";
+
         supabaseClient
             .from(tableName)
             .select("*")
@@ -144,47 +127,16 @@
             .then(function (result) {
                 if (result.error) throw result.error;
                 const apps = result.data || [];
-                if (apps.length === 0) {
-                    list.innerHTML = '<div class="empty-state">No applications yet.</div>';
-                    return;
-                }
-                list.innerHTML = apps.map(function (app) {
-                    let statusClass = "status-pending";
-                    if (app.status === "approved") statusClass = "status-approved";
-                    if (app.status === "rejected") statusClass = "status-rejected";
+                window.adminRawAppsData = apps;
 
-                    return `
-                    <div class="user-application-card">
-                        <div class="card-header">
-                            <h3>${escape(app.proposed_name)}</h3>
-                            <span class="status-badge ${statusClass}">${escape(app.status.toUpperCase())}</span>
-                        </div>
-                        <div class="card-body">
-                            <p><b>Purpose:</b> ${escape(app.club_purpose)}</p>
-                            <p><b>Description:</b> ${escape(app.proposed_description)}</p>
-                        </div>
-                        <div class="card-actions">
-                            <button class="btn btn-small btn-accept" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Accept</button>
-                            <button class="btn btn-small btn-deny" data-app-id="${app.id}" ${app.status !== "pending" ? "disabled" : ""}>Deny</button>
-                        </div>
-                    </div>`;
-                }).join("");
-
-                // the accept/deny 
-                id("adminApplicationsList").querySelectorAll(".btn-accept, .btn-deny").forEach(function (btn) {
-                    btn.onclick = function () {
-                        const appId = this.getAttribute("data-app-id");
-                        const action = this.classList.contains("btn-accept") ? "approved" : "rejected";
-                        updateApplicationStatus(appId, action);
-                    };
-                });
-
-                // refresh stats after loading
-                refreshAdminStats();
+                renderApplications(apps);
+                refreshAdminStats(apps);
+                id("databaseStatus").textContent = "Up to date.";
             })
             .catch(function (error) {
                 console.error("Could not load admin applications:", error);
-                list.innerHTML = "<div class='empty-state'>Could not load applications.</div>";
+                list.innerHTML = "<div class='card empty empty--error'>Could not load applications.</div>";
+                id("databaseStatus").textContent = "Database Error.";
             });
     }
 
@@ -205,12 +157,17 @@
                 }
 
                 const user = result.data.session.user;
-                const welcome = id("welcomeMessage");
-                if (welcome && user.user_metadata && user.user_metadata.username) {
-                    welcome.textContent = "Welcome back, " + user.user_metadata.username + "!";
-                }
 
-                loadUserApplications(user.id);
+                // Verify admin role via profile
+                supabaseClient.from("profiles").select("role").eq("id", user.id).single()
+                    .then(profileRes => {
+                        if (profileRes.error || !['admin', 'founder', 'developer'].includes(profileRes.data.role.toLowerCase())) {
+                            alert("Access denied. Admin privileges required.");
+                            window.location.href = "index.html";
+                        } else {
+                            loadAdminApplications();
+                        }
+                    });
             })
             .catch(function (error) {
                 console.error(error);
@@ -220,10 +177,29 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         protectPage();
+
         const logoutBtn = id("logoutButton");
         if (logoutBtn) logoutBtn.onclick = logout;
 
-        // loadin admin applications 
-        loadAdminApplications();
+        const refreshBtn = id("refreshApplicationsButton");
+        if (refreshBtn) refreshBtn.onclick = loadAdminApplications;
+
+        const clearBtn = id("clearApplicationsButton");
+        if (clearBtn) {
+            clearBtn.onclick = function() {
+                if (confirm("Are you sure you want to delete these clubs from your view?(Clear your local storage to get back)")) {
+                    hideApplicationsLocally(window.adminRawAppsData || []);
+                }
+            };
+        }
+
+        const searchBox = id("applicationSearch");
+        if (searchBox) {
+            searchBox.addEventListener("input", function() {
+                if (window.adminRawAppsData) {
+                    renderApplications(window.adminRawAppsData);
+                }
+            });
+        }
     });
 })();

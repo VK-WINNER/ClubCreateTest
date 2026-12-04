@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClubCreate | Welcome</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f0c">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icon-120.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <meta name="application-name" content="ClubCreate">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="ClubCreate">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css?v=22">
+    <script src="font-size.js"></script>
+</head>
+
+<body class="page">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="index.html">ClubCreate</a>
+        </div>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="application.html">Apply</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="userlogin.html">User Login</a></li>
+                <li><a href="login.html">Admin Panel</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="wrap">
+    <p class="eyebrow">ClubCreate</p>
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <section class="section" id="faq">
+        <div class="faq-list">
+            <details class="faq-item" open>
+                <summary>How can we contact for extra support or bug reports?</summary>
+                <p>Go ahead and email vaishav.prototype@gmail.com or advaitnair708@gmail.com !</p>
+            </details>
+            <details class="faq-item">
+                <summary>How do I explore new clubs or join?</summary>
+                <p>Just go right to the <a href="explore.html" class="link-underline">Explore Page</a></p>
+            </details>
+            <details class="faq-item">
+                <summary>How do I check my club application status and manage my club?</summary>
+                <p>Open your <a href="dashboard.html" class="link-underline">Dashboard</a> anytime to track live status (Pending, Approved, or Rejected). Once approved by a Administrator, you can set your meeting schedule, resource link, and club announcements by navigating to your respective club dashboard</p>
+            </details>
+            <details class="faq-item">
+                <summary>How long does club application review take?</summary>
+                <p>Administrators will review submitted club applications within 3-5 business days.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How many clubs can I join or create?</summary>
+                <p>There is not a limit. Join/Create as much as you would like!</p>
+            </details>
+            <details class="faq-item">
+                <summary>Who can join or start a club on ClubCreate?</summary>
+                <p>Any Kanj or NextGen Member</p>
+            </details>
+        </div>
+    </section>
+    <div class="footer">
+        <strong>ClubCreate |</strong> KANJ NextGen
+    </div>
+</main>
+
+<!--Reactive glass-->
+<script src="reactive.js?v=21"></script>
+<!--PWA-->
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+            .register("service-worker.js", { updateViaCache: "none" })
+            .then(registration => registration.update())
+            .catch(() => {});
+    }
+</script>
+</body>
+</html>

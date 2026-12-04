@@ -2,10 +2,10 @@
     "use strict";
 
     const tableName = "club_applications";
+    let supabase = null;
+    let currentUser = null;
 
-    function id(name) {
-        return document.getElementById(name);
-    }
+    function id(name) { return document.getElementById(name); }
 
     function escapeHtml(value) {
         return String(value || "")
@@ -29,115 +29,179 @@
 
     function statusClass(value) {
         const status = String(value || "pending").toLowerCase().replace(/[^a-z0-9-]/g, "");
-        return "application-status status-" + status;
+        return "tag tag--" + status;
     }
 
-    function getSessionUser() {
-        return supabaseClient.auth.getSession().then(function (result) {
-            if (result.error) throw result.error;
-            return result.data.session ? result.data.session.user : null;
-        });
+    async function init() {
+        try {
+            // Ensure safe connection to Supabase
+            supabase = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+            if (!supabase) throw new Error("Database connection failed. Please check supabase-config.js");
+
+            const { data: { user }, error: authErr } = await supabase.auth.getUser();
+            if (authErr || !user) {
+                window.location.href = "userlogin.html";
+                return;
+            }
+            currentUser = user;
+
+            // Load everything
+            await Promise.all([
+                loadApplications(),
+                loadJoinedClubs()
+            ]);
+
+            const clearBtn = id("clearApplicationsButton");
+            if (clearBtn) {
+                clearBtn.addEventListener("click", clearApplications);
+            }
+        } catch (err) {
+            console.error("Initialization Error:", err);
+            const appList = id("applicationsList");
+            const clubList = id("joinedClubsList");
+            if (appList) appList.innerHTML = `<div class='card empty empty--error'>Error: ${err.message}</div>`;
+            if (clubList) clubList.innerHTML = `<div class='card empty empty--error'>Error: ${err.message}</div>`;
+        }
+    }
+
+    async function loadApplications() {
+        const list = id("applicationsList");
+        const count = id("applicationCount");
+        if (!list) return;
+
+        try {
+            const { data, error } = await supabase
+                .from(tableName)
+                .select("*")
+                .eq("applicant_id", currentUser.id)
+                .order("created_at", { ascending: false });
+
+            if (error) throw error;
+            const applications = data || [];
+
+            if (count) count.textContent = String(applications.length);
+            renderSummary(applications);
+            renderApplications(applications);
+        } catch (err) {
+            console.error("Could not load applications:", err);
+            list.innerHTML = "<div class='card empty'>Could not load applications.</div>";
+        }
+    }
+
+    async function loadJoinedClubs() {
+        const list = id("joinedClubsList");
+        if (!list) return;
+
+        try {
+            const { data, error } = await supabase
+                .from("club_members")
+                .select("role, joined_at, club_applications ( id, proposed_name, club_purpose )")
+                .eq("user_id", currentUser.id)
+                .order("joined_at", { ascending: false });
+
+            if (error) throw error;
+            renderJoinedClubs(data || []);
+        } catch (err) {
+            console.error("Could not load joined clubs:", err);
+            list.innerHTML = "<div class='card empty'>Could not load joined clubs.</div>";
+        }
+    }
+
+    async function clearApplications() {
+        if (!confirm("Delete all your applications?")) return;
+        try {
+            const list = id("applicationsList");
+            if (list) list.innerHTML = "<div class='card empty'><i class='fa fa-spinner fa-spin'></i> Deleting...</div>";
+
+            const { error } = await supabase.from(tableName).delete().eq("applicant_id", currentUser.id);
+            if (error) throw error;
+
+            await loadApplications();
+        } catch (err) {
+            console.error("Could not delete applications:", err);
+            alert("Failed to delete: " + err.message);
+        }
     }
 
     function renderSummary(applications) {
         const summary = id("applicationSummary");
         if (!summary) return;
         if (applications.length === 0) {
-            summary.innerHTML = "<h3>Latest Application</h3><p class='form-help'>No applications yet. Start one from the application page.</p>";
+            summary.innerHTML = "<h3>Latest Application</h3><p class='hint'>No applications yet. Start one from the application page.</p>";
             return;
         }
         const latest = applications[0];
         summary.innerHTML = [
             "<h3>Latest Application</h3>",
-            "<p class='form-help'>" + escapeHtml(latest.proposed_name) + "</p>",
-            "<div class='summary-list'>",
-            "<div class='summary-item'><span class='summary-label'>Status</span><span class='summary-value'>" + escapeHtml(formatStatus(latest.status)) + "</span></div>",
-            "<div class='summary-item'><span class='summary-label'>Purpose</span><span class='summary-value'>" + escapeHtml(latest.club_purpose) + "</span></div>",
-            "<div class='summary-item'><span class='summary-label'>Submitted</span><span class='summary-value'>" + escapeHtml(formatDate(latest.created_at)) + "</span></div>",
+            "<p class='hint'>" + escapeHtml(latest.proposed_name) + "</p>",
+            "<div class='info'>",
+            "<div class='info-row'><span class='info-key'>Status</span><span class='info-val'>" + escapeHtml(formatStatus(latest.status)) + "</span></div>",
+            "<div class='info-row'><span class='info-key'>Purpose</span><span class='info-val'>" + escapeHtml(latest.club_purpose) + "</span></div>",
+            "<div class='info-row'><span class='info-key'>Submitted</span><span class='info-val'>" + escapeHtml(formatDate(latest.created_at)) + "</span></div>",
             "</div>"
         ].join("");
     }
 
     function renderApplications(applications) {
         const list = id("applicationsList");
-        const count = id("applicationCount");
         if (!list) return;
-        if (count) count.textContent = String(applications.length);
         if (applications.length === 0) {
-            list.innerHTML = "<div class='empty-state'>No applications yet. Start one from the application page.</div>";
+            list.innerHTML = "<div class='card empty'>No applications yet. Start one from the application page.</div>";
             return;
         }
         list.innerHTML = applications.map(function (application) {
             return [
-                "<article class='application-entry'>",
-                "<div class='application-entry-header'>",
+                "<article class='card'>",
+                "<div class='card-head'>",
                 "<div>",
-                "<h3 class='application-entry-title'>" + escapeHtml(application.proposed_name) + "</h3>",
-                "<div class='application-entry-time'>" + escapeHtml(formatDate(application.created_at)) + "</div>",
+                "<h3 class='card-title'>" + escapeHtml(application.proposed_name) + "</h3>",
+                "<div class='card-time'>" + escapeHtml(formatDate(application.created_at)) + "</div>",
                 "</div>",
                 "<span class='" + statusClass(application.status) + "'>" + escapeHtml(formatStatus(application.status)) + "</span>",
                 "</div>",
-                "<div class='summary-list'>",
-                "<div class='summary-item'><span class='summary-label'>Purpose</span><span class='summary-value'>" + escapeHtml(application.club_purpose) + "</span></div>",
-                "<div class='summary-item'><span class='summary-label'>Idea</span><span class='summary-value'>" + escapeHtml(application.proposed_description) + "</span></div>",
+                "<div class='info'>",
+                "<div class='info-row'><span class='info-key'>Purpose</span><span class='info-val'>" + escapeHtml(application.club_purpose) + "</span></div>",
+                "<div class='info-row'><span class='info-key'>Idea</span><span class='info-val'>" + escapeHtml(application.proposed_description) + "</span></div>",
                 "</div>",
                 "</article>"
             ].join("");
         }).join("");
     }
 
-    function loadApplications() {
-        const list = id("applicationsList");
+    function renderJoinedClubs(memberships) {
+        const list = id("joinedClubsList");
         if (!list) return;
-        list.innerHTML = "<div class='empty-state'>Loading applications...</div>";
-        getSessionUser()
-            .then(function (user) {
-                if (!user) {
-                    window.location.href = "userlogin.html";
-                    return null;
-                }
-                return supabaseClient
-                    .from(tableName)
-                    .select("*")
-                    .eq("applicant_id", user.id)
-                    .order("created_at", { ascending: false });
-            })
-            .then(function (result) {
-                if (!result) return;
-                if (result.error) throw result.error;
-                const applications = result.data || [];
-                renderSummary(applications);
-                renderApplications(applications);
-            })
-            .catch(function (error) {
-                console.error("Could not load applications:", error);
-                list.innerHTML = "<div class='empty-state'>Could not load applications.</div>";
-            });
+
+        if (memberships.length === 0) {
+            list.innerHTML = "<div class='card empty empty--full'>You haven't joined any clubs yet.</div>";
+            return;
+        }
+
+        list.innerHTML = memberships.map(function (membership) {
+            const club = membership.club_applications;
+            if (!club) return "";
+
+            const roleDisplay = membership.role === 'leader' ? 'Club Leader' : 'Member';
+            const roleClass = membership.role === 'leader' ? 'tag--approved' : 'tag--pending';
+            const dashboardUrl = "clubdashboard.html?id=" + encodeURIComponent(club.id);
+
+            return [
+                "<a href='" + dashboardUrl + "' class='club-card-link'>",
+                "<article class='card club-card'>",
+                "<div class='club-card-head'>",
+                "<h3 class='card-title club-card-title'>" + escapeHtml(club.proposed_name) + "</h3>",
+                "<span class='tag " + roleClass + " club-card-tag'>" + escapeHtml(roleDisplay) + "</span>",
+                "</div>",
+                "</article>",
+                "</a>"
+            ].join("");
+        }).join("");
     }
 
-    function clearApplications() {
-        if (!confirm("Delete all your applications?")) return;
-        getSessionUser()
-            .then(function (user) {
-                if (!user) {
-                    window.location.href = "userlogin.html";
-                    return null;
-                }
-                return supabaseClient.from(tableName).delete().eq("applicant_id", user.id);
-            })
-            .then(function (result) {
-                if (!result) return;
-                if (result.error) throw result.error;
-                loadApplications();
-            })
-            .catch(function (error) {
-                console.error("Could not delete applications:", error);
-            });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        const clearButton = id("clearApplicationsButton");
-        if (clearButton) clearButton.onclick = clearApplications;
-        loadApplications();
-    });
 })();

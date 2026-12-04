@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Club Chat | ClubCreate</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f0c">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <meta name="application-name" content="ClubCreate">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css?v=22">
+    <script src="font-size.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script defer src="clubchat.js?v=21"></script>
+</head>
+<body class="page page--app">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#clubChatNav">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="index.html">ClubCreate</a>
+        </div>
+        <div class="collapse navbar-collapse" id="clubChatNav"><!--fixed (added collapse)-->
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="explore.html">Explore clubs</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="#" id="backToDashboardBtn">Club dashboard</a></li>
+                <li><a href="dashboard.html">My account</a></li>
+                <li><a href="#" id="logoutButton">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="wrap" id="clubChat">
+    <section class="hero chat-hero">
+        <div>
+            <p class="eyebrow" id="clubCategoryTag">Club chat</p>
+            <h1 id="chatClubName">Loading club...</h1>
+            <p class="hero-text" id="chatClubDescription">Connecting to your club chat space...</p>
+            <div class="meta-row">
+                <span class="pill"><span class="live-dot" aria-hidden="true"></span><span id="chatOnlineCount">1</span> online</span>
+                <span class="pill"><i class="fa fa-comments-o" aria-hidden="true"></i><span id="chatMessageCount">0</span> messages</span>
+            </div>
+        </div>
+        <aside class="card" id="chatClubCard">
+            <p class="eyebrow">Quick navigation</p>
+            <h3>Club Actions</h3>
+            <a class="btn btn-main btn-sm" id="backToDashboardLink" href="explore.html">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                Club dashboard
+            </a>
+        </aside>
+    </section>
+
+    <div class="msg" id="chatStatus" role="status" aria-live="polite"></div>
+
+    <section class="chat-layout" aria-label="Club chat workspace">
+        <section class="chat" aria-label="Chat messages">
+            <header class="chat-head">
+                <div class="chat-title-wrap">
+                    <p class="eyebrow"># general</p>
+                    <h2 class="chat-title">Club Discussion</h2>
+                    <p class="chat-sub">Live chat for all verified club members.</p>
+                </div>
+            </header>
+
+            <div class="thread" id="chatMessageList" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages">
+                <div class="empty"><i class="fa fa-spinner fa-spin"></i> Loading messages...</div>
+            </div>
+
+            <form class="composer" id="chatForm">
+                <div class="composer-box">
+                    <label class="sr-only" for="chatInput">Write a message</label>
+                    <textarea class="composer-input" id="chatInput" rows="1" maxlength="1000" placeholder="Type a message to your club..."></textarea>
+                    <div class="composer-tools">
+                        <button type="button" class="icon-btn" id="chatEmojiButton" aria-label="Add an emoji" aria-controls="chatEmojiPopover" aria-expanded="false" title="Add an emoji">
+                            <i class="fa fa-smile-o" aria-hidden="true"></i>
+                        </button>
+                        <button type="submit" class="send" id="chatSendButton" disabled>
+                            <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                            <span>Send</span>
+                        </button>
+                    </div>
+                    <div class="emoji" id="chatEmojiPopover" hidden></div>
+                </div>
+                <p class="composer-hint">Enter to send &middot; Shift + Enter for a new line</p>
+            </form>
+        </section>
+        <aside class="members" id="chatMembersPanel" aria-label="Club members">
+            <div class="panel-head">
+                <h2 class="panel-title">Roster</h2>
+                <span class="count" id="chatMembersPanelCount">0</span>
+            </div>
+            <div class="search">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <label class="sr-only" for="chatMemberSearchInput">Search members</label>
+                <input type="search" id="chatMemberSearchInput" placeholder="Search roster" autocomplete="off">
+            </div>
+            <div class="member-list" id="chatMemberList">
+                <div class="empty">Loading members...</div>
+            </div>
+            <div class="panel-foot note">
+                <i class="fa fa-lock" aria-hidden="true"></i>
+                Verified club members only.
+            </div>
+        </aside>
+    </section>
+
+    <div class="footer">
+        <strong>ClubCreate</strong> club chat.
+    </div>
+</main>
+
+<!--Reactive glass-->
+<script src="reactive.js?v=21"></script>
+<!--PWA-->
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+            .register("service-worker.js", { updateViaCache: "none" })
+            .then(registration => registration.update())
+            .catch(() => {});
+    }
+</script>
+</body>
+</html>

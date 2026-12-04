@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Club Dashboard | ClubCreate</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f0c">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <meta name="application-name" content="ClubCreate">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="style.css?v=22">
+    <script src="font-size.js"></script>
+</head>
+<body class="page page--app">
+<nav class="navbar navbar-inverse navbar-fixed-top topbar">
+    <div class="wrap">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#mynavbar">
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="index.html">ClubCreate</a>
+        </div>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="application.html">Apply to create</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="login.html">Admin</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="wrap">
+    <section class="section" id="loadingState">
+        <div class="card empty loader-card"><i class="fa fa-spinner fa-spin"></i> Loading club dashboard...</div>
+    </section>
+
+    <section id="dashboardContent" hidden>
+        <!-- Hero Section -->
+        <section class="hero dashboard-hero">
+            <div class="hero-nav-row">
+                <a href="explore.html" class="btn btn-ghost btn-sm back-btn"><i class="fa fa-arrow-left"></i> Back to Explore</a>
+            </div>
+
+            <div class="club-header-info">
+                <span class="tag tag--approved" id="clubCategory">Category</span>
+                <h1 id="clubName">Club Name</h1>
+                <p class="hero-text" id="clubDescription">Club description</p>
+                <p id="clubPurpose"></p>
+            </div>
+            <div class="club-meta-bar">
+                <div class="club-meta-items">
+                    <span class="pill"><i class="fa fa-calendar"></i> <span id="clubMeetingTime">—</span></span>
+                    <span class="pill"><i class="fa fa-map-marker"></i> <span id="clubLocation">—</span></span>
+                    <span class="pill" id="userRoleBadge"></span>
+                </div>
+                <div class="btn-row">
+                    <!-- Club Chat Button -->
+                    <a id="clubChatBtn" class="btn btn-ghost btn-sm" href="#">
+                        <i class="fa fa-comments"></i> Club Chat
+                    </a>
+                    <!-- Settings Button (Hidden by default, JS unhides it via ID) -->
+                    <button id="leaderControls" class="btn btn-main btn-sm" type="button" data-toggle="modal" data-target="#leaderSettingsModal" hidden>
+                        <i class="fa fa-cogs"></i> Manage Club
+                    </button>
+                    <button id="leaveClubBtn" class="btn btn-ghost btn-sm"><i class="fa fa-sign-out"></i> Leave Club</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <p class="eyebrow">Club updates</p>
+                <h2 class="section-title">Announcements</h2>
+            </div>
+            <div class="stack" id="announcementsList" aria-live="polite"></div>
+        </section>
+
+        <section class="section members-section">
+            <div class="section-head">
+                <p class="eyebrow">Members</p>
+                <h2 class="section-title">Club Roster</h2>
+            </div>
+            <div class="stack" id="membersList" aria-live="polite"></div>
+        </section>
+    </section>
+
+    <!-- gui Popup -->
+    <div class="modal fade" id="leaderSettingsModal" tabindex="-1" role="dialog" aria-labelledby="leaderSettingsModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content dark-modal">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="leaderSettingsModalLabel"><i class="fa fa-cogs"></i> Club Settings</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="stack">
+
+                        <!-- Edit Details Card -->
+                        <div class="card leader-card-primary">
+                            <h3 class="card-title leader-card-title"><i class="fa fa-edit"></i> Edit Details</h3>
+                            <form id="editDetailsForm">
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <input type="text" class="form-control" id="editCategory" placeholder="e.g. Technology">
+                                </div>
+                                <div class="form-group">
+                                    <label>Meeting Time</label>
+                                    <input type="text" class="form-control" id="editMeetingTime" placeholder="e.g. Mondays 6PM">
+                                </div>
+                                <div class="form-group">
+                                    <label>Location</label>
+                                    <input type="text" class="form-control" id="editLocation" placeholder="e.g. Room 301">
+                                </div>
+                                <button type="submit" class="btn btn-main btn-sm leader-submit-btn">Save Changes</button>
+                            </form>
+                        </div>
+                        <div class="card leader-card-secondary">
+                            <h3 class="card-title leader-card-title"><i class="fa fa-bullhorn"></i> Post Announcement</h3>
+                            <form id="postAnnouncementForm">
+                                <div class="form-group">
+                                    <label>Announcement Title</label>
+                                    <input type="text" class="form-control" id="announceTitle" placeholder="What's happening?">
+                                </div>
+                                <div class="form-group">
+                                    <label>Announcement Content</label>
+                                    <textarea class="form-control" id="announceContent" rows="3" placeholder="What do you need to say?"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-main btn-sm leader-submit-btn">Post Announcement</button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!--Supabase-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="clubdashboard.js?v=21"></script>
+<!--PWA-->
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+            .register("service-worker.js", { updateViaCache: "none" })
+            .then(registration => registration.update())
+            .catch(() => {});
+    }
+</script>
+<!--bubblesss-->
+<script src="reactive.js?v=21"></script>
+</body>
+</html>

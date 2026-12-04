@@ -1,6 +1,8 @@
 (function () {
     "use strict";
 
+    const passwordInput = document.getElementById("password");
+
     function showMessage(text, isError) {
         const msgEl = document.getElementById("message");
         msgEl.textContent = text;
@@ -31,6 +33,8 @@
         }, 1000);
     }
 
+    const togglePassword = document.getElementById("togglePassword");
+
     document.getElementById("loginButton").addEventListener("click", function () {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
@@ -48,6 +52,21 @@
                 showMessage(error.message, true);
             });
     });
+
+    if (togglePassword) {
+        const toggleIcon = togglePassword.querySelector("i");
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.getAttribute("type") === "password";
+            const type = isHidden ? "text" : "password";
+            passwordInput.setAttribute("type", type);
+            if (toggleIcon) {
+                toggleIcon.classList.toggle("fa-eye", !isHidden);
+                toggleIcon.classList.toggle("fa-eye-slash", isHidden);
+            }
+            togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+            togglePassword.setAttribute("title", isHidden ? "Hide password" : "Show password");
+        });
+    }
 
     document.getElementById("signupButton").addEventListener("click", function () {
         const email = document.getElementById("email").value.trim();
