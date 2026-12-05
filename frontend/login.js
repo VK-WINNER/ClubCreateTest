@@ -15,7 +15,7 @@
 
         if (window.clubsApi.isAdmin()) {
             window.location.href = "admin.html";
-        }
+        }https://kanjclubs.advaitnair.dev/application.html
 
         button.onclick = function () {
             const identifier = emailInput.value.trim();
