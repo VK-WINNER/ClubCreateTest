@@ -438,10 +438,10 @@ select.input option { background: #111a14; color: #ffffff; }
 
 @media (max-width: 480px) {
     .wrap { width: calc(100% - 16px); }
-    .hero { grid-template-columns: 1fr; padding: 24px 0 10px; gap: 16px; }
-    .hero-copy { order: 2; text-align: center; }
-    .hero > .actions { grid-column: 1; grid-row: 3; justify-content: center; }
-    .hero > .hero-aside { grid-column: 1; grid-row: 1; order: 3; }
+    .hero { display: flex !important; flex-direction: column !important; padding: 24px 0 10px; gap: 16px; }
+    .hero-copy { text-align: center; }
+    .hero > .actions { justify-content: center; }
+    .hero > .hero-aside { width: 100% !important; }
     .eyebrow { font-size: 0.7rem; }
     .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
     .hero-text { font-size: 0.88rem; }
