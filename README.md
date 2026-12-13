@@ -15,7 +15,7 @@ git clone https://github.com/VK-WINNER/ClubCreateTest.git
 - You can set role admin after you register an account from there
 **System Architecture:**
 - PWA Client
-- Backend:Supabase with WebSockets instead of standard HTTP for Realtime data(PostgreSQL and RLS Enabled[Bcrypt Hashing])
+- Backend:Supabase PostgreSQL with WebSockets instead of standard HTTP for Realtime data(RLS Enabled[Bcrypt Password Hashing])
 - Hosting:Vercel
 - HTML,CSS,JavaScript,SQL,JSON
 
